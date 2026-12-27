@@ -1,24 +1,27 @@
 <div class="container my-5">
-    <h3 class="text-center mb-4">Match Scoring : {{sport}}</h3>
-  
-    <div *ngIf="sportType === 'Cricket'">
-   <app-sc-cricket [cricketScore]="cricketscore"></app-sc-cricket>
+  <h3 class="text-center mb-4">Match Scoring : {{ sport }}</h3>
+
+  @if (sportType === "Cricket") {
+    <div>
+      <app-sc-cricket [cricketScore]="cricketscore"></app-sc-cricket>
     </div>
-  
-  
-    <div *ngIf="sportType === 'goalbase'">
+  }
+
+  @if (sportType === "goalbase") {
+    <div>
       <app-sc-goalbase [goalBase]="goalbase"></app-sc-goalbase>
     </div>
+  }
 
-    
-    <div *ngIf="sportType === 'pointbase'">
+  @if (sportType === "pointbase") {
+    <div>
       <app-sc-pointbase [pointBase]="pointbase"></app-sc-pointbase>
     </div>
+  }
 
-
-    <div *ngIf="sportType === 'turnbase'">
+  @if (sportType === "turnbase") {
+    <div>
       <app-sc-turnbase [turnBase]="turnbase"></app-sc-turnbase>
     </div>
-  </div>
-
-  
+  }
+</div>

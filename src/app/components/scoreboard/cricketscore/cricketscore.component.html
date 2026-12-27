@@ -4,19 +4,23 @@
     <div class="card-body text-center">
       <h4 class="card-title">
         {{ ApiResponse.RunwithExtra?.team1Total[0]?.teamName }}
-        {{ ApiResponse.RunwithExtra?.team1Total?.length > 0 ? ApiResponse.RunwithExtra.team1Total[0]?.teamName : 'No Data' }} 
-        <span class="text-muted mx-2">vs</span> 
+        {{
+          ApiResponse.RunwithExtra?.team1Total?.length > 0
+            ? ApiResponse.RunwithExtra.team1Total[0]?.teamName
+            : "No Data"
+        }}
+        <span class="text-muted mx-2">vs</span>
         {{ ApiResponse.RunwithExtra?.team2Total[0]?.teamName }}
       </h4>
       <p class="card-text">
-        <strong>Total Score:</strong> 
+        <strong>Total Score:</strong>
         <span>
-          {{ ApiResponse.RunwithExtra?.team1Total[0]?.teamName }} 
+          {{ ApiResponse.RunwithExtra?.team1Total[0]?.teamName }}
           ({{ ApiResponse.RunwithExtra?.team1Total[0]?.runs }})
         </span>
         <span class="mx-2">vs</span>
         <span>
-          {{ ApiResponse.RunwithExtra?.team2Total[0]?.teamName }} 
+          {{ ApiResponse.RunwithExtra?.team2Total[0]?.teamName }}
           ({{ ApiResponse.RunwithExtra?.team2Total[0]?.runs }})
         </span>
       </p>
@@ -42,10 +46,15 @@
               </tr>
             </thead>
             <tbody>
-              <tr *ngFor="let batsman of ApiResponse.PlayersScore.team1Score">
-                <td>{{ batsman.Batsman }}</td>
-                <td>{{ batsman.runs }}</td>
-              </tr>
+              @for (
+                batsman of ApiResponse.PlayersScore.team1Score;
+                track batsman
+              ) {
+                <tr>
+                  <td>{{ batsman.Batsman }}</td>
+                  <td>{{ batsman.runs }}</td>
+                </tr>
+              }
             </tbody>
           </table>
         </div>
@@ -69,10 +78,15 @@
               </tr>
             </thead>
             <tbody>
-              <tr *ngFor="let batsman of ApiResponse.PlayersScore.team2Score">
-                <td>{{ batsman.Batsman }}</td>
-                <td>{{ batsman.runs }}</td>
-              </tr>
+              @for (
+                batsman of ApiResponse.PlayersScore.team2Score;
+                track batsman
+              ) {
+                <tr>
+                  <td>{{ batsman.Batsman }}</td>
+                  <td>{{ batsman.runs }}</td>
+                </tr>
+              }
             </tbody>
           </table>
         </div>
@@ -87,7 +101,8 @@
       <div class="card shadow-sm">
         <div class="card-header bg-warning text-dark">
           <h5 class="mb-0">
-            {{ ApiResponse.RunwithExtra?.team1Total[0]?.teamName }} - Bowler Stats
+            {{ ApiResponse.RunwithExtra?.team1Total[0]?.teamName }} - Bowler
+            Stats
           </h5>
         </div>
         <div class="card-body p-0">
@@ -101,12 +116,17 @@
               </tr>
             </thead>
             <tbody>
-              <tr *ngFor="let bowler of ApiResponse.bowlingStats.team1Stats">
-                <td>{{ bowler.player_name }}</td>
-                <td>{{ bowler.overs }}</td>
-                <td>{{ bowler.runs_conceeded }}</td>
-                <td>{{ bowler.wickets_taken }}</td>
-              </tr>
+              @for (
+                bowler of ApiResponse.bowlingStats.team1Stats;
+                track bowler
+              ) {
+                <tr>
+                  <td>{{ bowler.player_name }}</td>
+                  <td>{{ bowler.overs }}</td>
+                  <td>{{ bowler.runs_conceeded }}</td>
+                  <td>{{ bowler.wickets_taken }}</td>
+                </tr>
+              }
             </tbody>
           </table>
         </div>
@@ -118,7 +138,8 @@
       <div class="card shadow-sm">
         <div class="card-header bg-danger text-white">
           <h5 class="mb-0">
-            {{ ApiResponse.RunwithExtra?.team2Total[0]?.teamName }} - Bowler Stats
+            {{ ApiResponse.RunwithExtra?.team2Total[0]?.teamName }} - Bowler
+            Stats
           </h5>
         </div>
         <div class="card-body p-0">
@@ -132,12 +153,17 @@
               </tr>
             </thead>
             <tbody>
-              <tr *ngFor="let bowler of ApiResponse.bowlingStats.team2Stats">
-                <td>{{ bowler.player_name }}</td>
-                <td>{{ bowler.overs }}</td>
-                <td>{{ bowler.runs_conceeded }}</td>
-                <td>{{ bowler.wickets_taken }}</td>
-              </tr>
+              @for (
+                bowler of ApiResponse.bowlingStats.team2Stats;
+                track bowler
+              ) {
+                <tr>
+                  <td>{{ bowler.player_name }}</td>
+                  <td>{{ bowler.overs }}</td>
+                  <td>{{ bowler.runs_conceeded }}</td>
+                  <td>{{ bowler.wickets_taken }}</td>
+                </tr>
+              }
             </tbody>
           </table>
         </div>
@@ -146,16 +172,20 @@
   </div>
 </div>
 
+@if (showPerballUpdate) {
+  <app-perballupdate></app-perballupdate>
+}
+@if (loadMoreClicked) {
+  <app-motm></app-motm>
+}
 
-  <app-perballupdate *ngIf="showPerballUpdate"></app-perballupdate>
-  <app-motm *ngIf="loadMoreClicked"></app-motm>
-
-  <!-- Load More Button -->
-  <button (click)="loadMore()" class="btn btn-primary mt-4">Gallery</button>  <!-- Extras Section -->
-    <!-- <div class="row">
-      <div class="col-md-12">
-        <h4>Extras</h4>
-        <p><strong>No Balls:</strong> {{ extras.noBalls }} | <strong>Wides:</strong> {{ extras.wides }}</p>
-        <p><strong>Total Extras:</strong> {{ extras.totalExtras }}</p>
-      </div>
-    </div> -->
+<!-- Load More Button -->
+<button (click)="loadMore()" class="btn btn-primary mt-4">Gallery</button>
+<!-- Extras Section -->
+<!-- <div class="row">
+<div class="col-md-12">
+  <h4>Extras</h4>
+  <p><strong>No Balls:</strong> {{ extras.noBalls }} | <strong>Wides:</strong> {{ extras.wides }}</p>
+  <p><strong>Total Extras:</strong> {{ extras.totalExtras }}</p>
+</div>
+</div> -->

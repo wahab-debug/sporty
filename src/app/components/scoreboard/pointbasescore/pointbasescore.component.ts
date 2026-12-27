@@ -1,4 +1,9 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  OnDestroy,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { EventService } from '../../../service/event.service';
@@ -10,14 +15,16 @@ import { HttpErrorResponse } from '@angular/common/http';
 @Component({
   selector: 'app-pointbasescore',
   templateUrl: './pointbasescore.component.html',
-  styleUrls: ['./pointbasescore.component.css']
+  styleUrls: ['./pointbasescore.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class PointbasescoreComponent implements OnInit, OnDestroy {
   sport: string = ''; // or 'goalbase' or 'pointbase'
   matchId: number;
   matchEventsVar: any;
   filteredMatchEvents: any[] = [];
-  selectedEventType: string = '';  // Default event type
+  selectedEventType: string = ''; // Default event type
   sportType: string = '';
   matchDetails: any = {};
   details: any = { Fixture: {}, ScoreDetails: [] };
@@ -31,7 +38,7 @@ export class PointbasescoreComponent implements OnInit, OnDestroy {
     private toastr: ToastrService,
     private memoryservice: MemoriesService,
     private matchEvent: MatchEventsService,
-    private eventService: EventService
+    private eventService: EventService,
   ) {}
 
   ngOnInit() {
@@ -56,7 +63,7 @@ export class PointbasescoreComponent implements OnInit, OnDestroy {
     this.eventService.getSportType(this.matchId).subscribe({
       next: (res) => {
         this.sportType = res as string;
-      }
+      },
     });
   }
 
@@ -69,17 +76,17 @@ export class PointbasescoreComponent implements OnInit, OnDestroy {
 
   // Get match scores from backend
   getScores(fid: number) {
-      this.scoringService.matchScores(fid).subscribe({
-        next: (res) => {
-          this.details = res as any;
-          this.matchDetails = this.details.Fixture;
-          this.getImages();
-          this.getEvents();
-        },
-        error: (err) => {
-          this.toastr.warning("Match not started yet");
-        }
-      });
+    this.scoringService.matchScores(fid).subscribe({
+      next: (res) => {
+        this.details = res as any;
+        this.matchDetails = this.details.Fixture;
+        this.getImages();
+        this.getEvents();
+      },
+      error: (err) => {
+        this.toastr.warning('Match not started yet');
+      },
+    });
   }
 
   // Get match memories (images/videos) from backend
@@ -90,26 +97,26 @@ export class PointbasescoreComponent implements OnInit, OnDestroy {
       },
       error: (err: HttpErrorResponse) => {
         if (err.status === 404) {
-          this.toastr.info("No memories found for this match.");
+          this.toastr.info('No memories found for this match.');
         } else {
-          this.toastr.show(err.message || "An error occurred");
+          this.toastr.show(err.message || 'An error occurred');
         }
-      }
+      },
     });
   }
 
   // Get match events from backend
   getEvents() {
     this.matchEvent.getMatchEvents(this.matchId).subscribe({
-        next: (res) => {
-            this.matchEventsVar = res;
-            this.filterEventsByType(); // Initialize filtered events
-        },
-        error: (err) => {
-            this.toastr.error(err.message);
-        }
+      next: (res) => {
+        this.matchEventsVar = res;
+        this.filterEventsByType(); // Initialize filtered events
+      },
+      error: (err) => {
+        this.toastr.error(err.message);
+      },
     });
-}
+  }
   // Handle event type selection
   onEventTypeChange() {
     this.filterEventsByType();
@@ -118,25 +125,27 @@ export class PointbasescoreComponent implements OnInit, OnDestroy {
   // Filter events based on selected event type
   filterEventsByType() {
     if (this.selectedEventType) {
-        this.filteredMatchEvents = this.matchEventsVar.filter(event => 
-            event.event_type === this.selectedEventType
-        );
+      this.filteredMatchEvents = this.matchEventsVar.filter(
+        (event) => event.event_type === this.selectedEventType,
+      );
     } else {
-        // Show all events when "All Events" is selected
-        this.filteredMatchEvents = [...this.matchEventsVar];
+      // Show all events when "All Events" is selected
+      this.filteredMatchEvents = [...this.matchEventsVar];
     }
-}
+  }
 
   // Helper method to fetch setsWon for the team (for Point-Based Scoring)
   getSetsWon(teamName: string): number {
-    const scoreDetail = this.details.ScoreDetails[0];  // Assuming only one score type (Point-Based Scoring)
+    const scoreDetail = this.details.ScoreDetails[0]; // Assuming only one score type (Point-Based Scoring)
     if (scoreDetail && scoreDetail.Score) {
-      const teamScore = scoreDetail.Score.find(score => {
-        return teamName === this.matchDetails.Team1Name ? score.TeamId === this.matchDetails.team1_id : score.TeamId === this.matchDetails.team2_id;
+      const teamScore = scoreDetail.Score.find((score) => {
+        return teamName === this.matchDetails.Team1Name
+          ? score.TeamId === this.matchDetails.team1_id
+          : score.TeamId === this.matchDetails.team2_id;
       });
       return teamScore ? teamScore.setsWon : 0; // If no setsWon is found, return 0
     }
-    return 0;  // Return 0 if no ScoreDetails exist
+    return 0; // Return 0 if no ScoreDetails exist
   }
   openImageOverlay(image: string) {
     this.selectedImage = image;
@@ -154,12 +163,12 @@ export class PointbasescoreComponent implements OnInit, OnDestroy {
   }
   getEventIconClass(eventType: string): string {
     const iconMap = {
-        'Point Scored': 'icon-trophy',
-        'Ace Serve': 'icon-lightning',
-        'Smash': 'icon-fire',
-        'Defensive Save': 'icon-shield',
-        'Foul': 'icon-warning'
+      'Point Scored': 'icon-trophy',
+      'Ace Serve': 'icon-lightning',
+      Smash: 'icon-fire',
+      'Defensive Save': 'icon-shield',
+      Foul: 'icon-warning',
     };
     return iconMap[eventType] || 'icon-default';
-}
+  }
 }

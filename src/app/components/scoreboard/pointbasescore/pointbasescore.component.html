@@ -1,90 +1,125 @@
 <div class="container mt-4">
-    <!-- Team Names Section: One row on top -->
-    <div class="row mb-3">
-        <div class="col-md-12 text-center">
-            <h3>{{ matchDetails.Team1Name }} vs {{ matchDetails.Team2Name }}</h3>
-        </div>
+  <!-- Team Names Section: One row on top -->
+  <div class="row mb-3">
+    <div class="col-md-12 text-center">
+      <h3>{{ matchDetails.Team1Name }} vs {{ matchDetails.Team2Name }}</h3>
     </div>
-
-    <!-- Match Information Section: Date and Venue with dim shade -->
-    <div class="row mb-3">
-        <div class="col-md-12 text-center text-muted">
-            <p><strong>Match Date:</strong> {{ matchDetails.matchDate | date: 'medium' }}</p>
-            <p><strong>Venue:</strong> {{ matchDetails.venue }}</p>
-        </div>
-    </div>
-
-    <!-- Scores Section: Side by side with bigger font size for Point Base -->
-    <div class="row mb-3">
-        <div class="col-md-6 text-center">
-            <h4>{{ matchDetails.Team1Name }}: <span class="display-4"><span class="display-4">{{ getSetsWon(matchDetails.Team1Name) }}</span></span> (sets won)</h4>
-        </div>
-        <div class="col-md-6 text-center">
-            <h4>{{ matchDetails.Team2Name }}: <span class="display-4">{{ getSetsWon(matchDetails.Team2Name) }}</span> (sets won)</h4>
-        </div>
-    </div>
-
-    <!-- Match Event Type Selection -->
-    <div class="col-md-4">
-      <label for="eventTypeSelect">Select Event Type:</label>
-      <select id="eventTypeSelect" class="form-control" [(ngModel)]="selectedEventType" (change)="onEventTypeChange()">
-          <option value="">All Events</option> <!-- Add this option -->
-          <option value="Point Scored">Point Scored</option>
-          <option value="Ace Serve">Ace Serve</option>
-          <option value="Smash">Smash</option>
-          <option value="Defensive Save">Defensive Save</option>
-          <option value="Foul">Foul</option>
-      </select>            
   </div>
-    <!-- Display Match Events -->
-    <!-- Display Match Events -->
-<!-- Updated Events Display Section -->
-<div class="events-container">
-  <h4 class="section-title">Match Timeline</h4>
-  
-  <div class="timeline">
-      <div *ngFor="let event of filteredMatchEvents" class="timeline-item">
+
+  <!-- Match Information Section: Date and Venue with dim shade -->
+  <div class="row mb-3">
+    <div class="col-md-12 text-center text-muted">
+      <p>
+        <strong>Match Date:</strong>
+        {{ matchDetails.matchDate | date: "medium" }}
+      </p>
+      <p><strong>Venue:</strong> {{ matchDetails.venue }}</p>
+    </div>
+  </div>
+
+  <!-- Scores Section: Side by side with bigger font size for Point Base -->
+  <div class="row mb-3">
+    <div class="col-md-6 text-center">
+      <h4>
+        {{ matchDetails.Team1Name }}:
+        <span class="display-4"
+          ><span class="display-4">{{
+            getSetsWon(matchDetails.Team1Name)
+          }}</span></span
+        >
+        (sets won)
+      </h4>
+    </div>
+    <div class="col-md-6 text-center">
+      <h4>
+        {{ matchDetails.Team2Name }}:
+        <span class="display-4">{{ getSetsWon(matchDetails.Team2Name) }}</span>
+        (sets won)
+      </h4>
+    </div>
+  </div>
+
+  <!-- Match Event Type Selection -->
+  <div class="col-md-4">
+    <label for="eventTypeSelect">Select Event Type:</label>
+    <select
+      id="eventTypeSelect"
+      class="form-control"
+      [(ngModel)]="selectedEventType"
+      (change)="onEventTypeChange()"
+    >
+      <option value="">All Events</option>
+      <!-- Add this option -->
+      <option value="Point Scored">Point Scored</option>
+      <option value="Ace Serve">Ace Serve</option>
+      <option value="Smash">Smash</option>
+      <option value="Defensive Save">Defensive Save</option>
+      <option value="Foul">Foul</option>
+    </select>
+  </div>
+  <!-- Display Match Events -->
+  <!-- Display Match Events -->
+  <!-- Updated Events Display Section -->
+  <div class="events-container">
+    <h4 class="section-title">Match Timeline</h4>
+
+    <div class="timeline">
+      @for (event of filteredMatchEvents; track event) {
+        <div class="timeline-item">
           <div class="timeline-card">
-              <!-- Event Header -->
-              <div class="event-header">
-                <div class="event-icon" [ngClass]="getEventIconClass(event.event_type)"></div>
-                <span class="event-type">{{ event.event_type }}</span>
-                  <span class="event-time">{{ event.event_time | date:'HH:mm' }}</span>
-              </div>
-
-              <!-- Event Content -->
-              <div class="event-content">
-                  <p class="event-description" *ngIf="event.event_description">
-                      "{{ event.event_description }}"
-                  </p>
-                  
-                  <!-- Players -->
-                  <div class="participants">
-                      <div class="player" *ngIf="event.player_name">
-                          <i class="bi bi-person-circle"></i>
-                          <span>{{ event.player_name }}</span>
-                      </div>
-                      <div class="player" *ngIf="event.secondary_player_name">
-                          <i class="bi bi-person-plus"></i>
-                          <span>{{ event.secondary_player_name }}</span>
-                      </div>
+            <!-- Event Header -->
+            <div class="event-header">
+              <div
+                class="event-icon"
+                [ngClass]="getEventIconClass(event.event_type)"
+              ></div>
+              <span class="event-type">{{ event.event_type }}</span>
+              <span class="event-time">{{
+                event.event_time | date: "HH:mm"
+              }}</span>
+            </div>
+            <!-- Event Content -->
+            <div class="event-content">
+              @if (event.event_description) {
+                <p class="event-description">"{{ event.event_description }}"</p>
+              }
+              <!-- Players -->
+              <div class="participants">
+                @if (event.player_name) {
+                  <div class="player">
+                    <i class="bi bi-person-circle"></i>
+                    <span>{{ event.player_name }}</span>
                   </div>
-
-                  <!-- Image Preview -->
-                  <div class="media-preview" *ngIf="event.image_path" 
-                       (click)="openImageOverlay(event.image_path)">
-                      <img [src]="'https://localhost:44321/Resources' + event.image_path" 
-                           alt="Event moment" 
-                           class="preview-image">
-                      <div class="image-hover">
-                          <i class="bi bi-zoom-in"></i>
-                      </div>
+                }
+                @if (event.secondary_player_name) {
+                  <div class="player">
+                    <i class="bi bi-person-plus"></i>
+                    <span>{{ event.secondary_player_name }}</span>
                   </div>
+                }
               </div>
+              <!-- Image Preview -->
+              @if (event.image_path) {
+                <div
+                  class="media-preview"
+                  (click)="openImageOverlay(event.image_path)"
+                >
+                  <img
+                    [src]="
+                      'https://localhost:44321/Resources' + event.image_path
+                    "
+                    alt="Event moment"
+                    class="preview-image"
+                  />
+                  <div class="image-hover">
+                    <i class="bi bi-zoom-in"></i>
+                  </div>
+                </div>
+              }
+            </div>
           </div>
-      </div>
+        </div>
+      }
+    </div>
   </div>
-</div>
-  
-
 </div>

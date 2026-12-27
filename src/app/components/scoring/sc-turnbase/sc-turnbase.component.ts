@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { PlayerService } from '../../../service/player.service';
@@ -10,7 +10,9 @@ import { MemoriesService } from '../../../service/memories.service'; // Import t
 @Component({
   selector: 'app-sc-turnbase',
   templateUrl: './sc-turnbase.component.html',
-  styleUrls: ['./sc-turnbase.component.css']
+  styleUrls: ['./sc-turnbase.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class ScTurnbaseComponent implements OnInit {
   fixtureId: number;
@@ -33,7 +35,7 @@ export class ScTurnbaseComponent implements OnInit {
     private router: Router,
     private teamService: TeamService,
     private matchEventService: MatchEventsService,
-    private imgService: MemoriesService // Inject the image service
+    private imgService: MemoriesService, // Inject the image service
   ) {}
 
   ngOnInit() {
@@ -46,38 +48,39 @@ export class ScTurnbaseComponent implements OnInit {
       next: (res) => {
         const jsonResponse = res as any;
         const teamsArray = Object.keys(jsonResponse)
-          .filter(key => key.includes('Team')) // Filter for team names (e.g., "Team1", "Team2")
+          .filter((key) => key.includes('Team')) // Filter for team names (e.g., "Team1", "Team2")
           .map((key, index) => {
             const teamIdKey = `team${index + 1}Id`; // Dynamically find the corresponding teamId key
             return {
               teamid: jsonResponse[teamIdKey],
-              Tname: jsonResponse[key]
+              Tname: jsonResponse[key],
             };
           });
         this.playingTeams = teamsArray;
         this.loadPlayers();
       },
-      error: (err) => this.toastr.error('Failed to load teams')
+      error: (err) => this.toastr.error('Failed to load teams'),
     });
   }
 
   loadPlayers() {
-    this.playingTeams.forEach(team => {
+    this.playingTeams.forEach((team) => {
       this.playerService.getTeamPlayers(team.teamid).subscribe({
         next: (players: any[]) => {
-          players.forEach(player => {
+          players.forEach((player) => {
             player.teamName = team.Tname; // Attach the team name to each player
           });
           this.allPlayers = [...this.allPlayers, ...players];
-          const filteredPlayers = this.getTeamPlayers(team.Tname);  // Filter by teamName if needed
+          const filteredPlayers = this.getTeamPlayers(team.Tname); // Filter by teamName if needed
         },
-        error: (err) => this.toastr.error(`Failed to load players for ${team.Tname}`)
+        error: (err) =>
+          this.toastr.error(`Failed to load players for ${team.Tname}`),
       });
     });
   }
 
   getTeamPlayers(teamName: string) {
-    return this.allPlayers.filter(p => p.teamName === teamName);
+    return this.allPlayers.filter((p) => p.teamName === teamName);
   }
 
   // Updated addEvent() method that uses the same image upload logic
@@ -94,7 +97,9 @@ export class ScTurnbaseComponent implements OnInit {
         const formData = new FormData();
         formData.append('file', this.eventImage);
         // Use toPromise() to await the result (ensure your service returns an Observable)
-        const response = await this.imgService.UploadImage(this.fixtureId, formData).toPromise();
+        const response = await this.imgService
+          .UploadImage(this.fixtureId, formData)
+          .toPromise();
         // The response may be an array – take the first element or use the response directly.
         imgPath = Array.isArray(response) ? response[0] || '' : response || '';
       }
@@ -107,11 +112,13 @@ export class ScTurnbaseComponent implements OnInit {
         event_description: this.eventData.event_description,
         player_id: this.eventData.player_id,
         secondary_player_id: this.eventData.secondary_player_id,
-        fielder_id: this.eventData.fielder_id  // if applicable
+        fielder_id: this.eventData.fielder_id, // if applicable
       };
 
       // Call the service method and pass the matchEvent and image path
-      await this.matchEventService.AddMatchEvents(matchEvent, imgPath).toPromise();
+      await this.matchEventService
+        .AddMatchEvents(matchEvent, imgPath)
+        .toPromise();
 
       this.toastr.success('Event added successfully');
       this.resetEventForm();
@@ -131,12 +138,12 @@ export class ScTurnbaseComponent implements OnInit {
       this.toastr.warning('Please select a winner team');
       return;
     }
-    
+
     const payload = {
       fixture_id: Number(this.fixtureId),
-      winner_id: Number(this.selectedWinnerTeamId)
+      winner_id: Number(this.selectedWinnerTeamId),
     };
-  
+
     this.scoringService.UpdateTurnBasedWinner(payload).subscribe({
       next: () => {
         this.toastr.success('Match ended successfully.');
@@ -144,7 +151,7 @@ export class ScTurnbaseComponent implements OnInit {
       },
       error: (err) => {
         this.toastr.error('Failed to end match.');
-      }
+      },
     });
     console.log(payload);
   }
@@ -157,7 +164,7 @@ export class ScTurnbaseComponent implements OnInit {
       player_id: null,
       secondary_player_id: null,
       ImgPath: '',
-      fixture_id: this.fixtureId
+      fixture_id: this.fixtureId,
     };
     this.eventImage = undefined;
   }
