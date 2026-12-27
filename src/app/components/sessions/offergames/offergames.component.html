@@ -6,20 +6,20 @@
           <h4 class="mb-0">Select Sport & Assign Manager</h4>
         </div>
         <div class="card-body">
-          <form #form="ngForm" (ngSubmit)="onSubmit(form)">
+          <form #form="ngForm" (ngSubmit)="onSubmit()">
             <!-- Select Game -->
             <div class="mb-3">
               <label for="dropdown1" class="form-label">Select Game</label>
               <select
                 id="dropdown1"
                 class="form-select"
-                [(ngModel)]="selectedSportId"
+                [(ngModel)]="offer.sports_id"
                 name="sport"
                 required
               >
-                <option value="" disabled selected>Select a sport</option>
-                @for (b of sports; track b) {
-                  <option [value]="b.id">{{ b.game }}</option>
+                <option [ngValue]="null" disabled>Select a sport</option>
+                @for (b of sports; track b.id) {
+                  <option [ngValue]="b.id">{{ b.game }}</option>
                 }
               </select>
             </div>
@@ -30,13 +30,13 @@
               <select
                 id="dropdown2"
                 class="form-select"
-                [(ngModel)]="selectedManagerId"
+                [(ngModel)]="offer.managed_by"
                 name="manager"
                 required
               >
-                <option value="" disabled selected>Select a manager</option>
-                @for (c of managers; track c) {
-                  <option [value]="c.id">
+                <option [ngValue]="null" disabled>Select a manager</option>
+                @for (c of managers; track c.id) {
+                  <option [ngValue]="c.id">
                     {{ c.name }} ({{ c.registration_no }})
                   </option>
                 }
@@ -51,13 +51,13 @@
               <select
                 id="teamsDropdown"
                 class="form-select"
-                [(ngModel)]="totalTeams"
+                [(ngModel)]="offer.no_of_teams"
                 name="teams"
                 required
               >
-                <option value="" disabled selected>Select max teams</option>
+                <option [ngValue]="null" disabled>Select max teams</option>
                 @for (teams of [4, 8, 16, 32]; track teams) {
-                  <option [value]="teams">{{ teams }}</option>
+                  <option [ngValue]="teams">{{ teams }}</option>
                 }
               </select>
             </div>
@@ -67,7 +67,7 @@
               <button
                 type="submit"
                 class="btn btn-primary w-100"
-                [disabled]="form.invalid"
+                [disabled]="form.invalid || saving"
               >
                 Assign Manager
               </button>

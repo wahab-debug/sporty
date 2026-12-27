@@ -1,7 +1,7 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { EventService } from '../../../../service/event.service';
-import { Router } from '@angular/router';
+import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 import { ToastrService } from 'ngx-toastr';
+import { EventService } from '../../../../service/event.service';
+import { errorText } from '../../../../shared/helpers';
 
 @Component({
   selector: 'app-games',
@@ -12,17 +12,16 @@ import { ToastrService } from 'ngx-toastr';
 })
 export class GamesComponent implements OnInit {
   eventlist: any[] = [];
+
   constructor(
     private service: EventService,
-    private router: Router,
     private toastr: ToastrService,
   ) {}
+
   ngOnInit(): void {
-    this.onRequest();
-  }
-  onRequest() {
-    this.service.getAllSports().subscribe((res) => {
-      this.eventlist = res as any;
+    this.service.getAllSports().subscribe({
+      next: (res) => (this.eventlist = res as any[]),
+      error: (err) => this.toastr.error(errorText(err, 'The games could not be loaded.')),
     });
   }
 }

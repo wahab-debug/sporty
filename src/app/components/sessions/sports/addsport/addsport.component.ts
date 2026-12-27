@@ -1,7 +1,8 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { EventService } from '../../../../service/event.service';
+import { errorText } from '../../../../shared/helpers';
 
 @Component({
   selector: 'app-addsport',
@@ -10,35 +11,27 @@ import { EventService } from '../../../../service/event.service';
   changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
-export class AddsportComponent implements OnInit {
+export class AddsportComponent {
+  gameObj = { game: '', game_type: '', scoring_type: '' };
+  saving = false;
+
   constructor(
     private router: Router,
     private toastr: ToastrService,
     private service: EventService,
   ) {}
-  ngOnInit(): void {
-    this.currentSession();
-  }
-
-  isValidSelection = true;
-  name: String = '';
-  gameObj: any = {};
 
   onClicking() {
+    this.saving = true;
     this.service.addGameToSports(this.gameObj).subscribe({
-      next: (res) => {
-        this.toastr.success('added successfully' + res);
+      next: () => {
+        this.toastr.success('Sport added');
+        this.router.navigate(['/appgames']);
       },
       error: (err) => {
-        this.toastr.warning('Internal server Error! ' + err.message);
+        this.saving = false;
+        this.toastr.warning(errorText(err, 'The sport could not be added.'));
       },
-    });
-    this.gameObj = '';
-  }
-
-  currentSession() {
-    this.service.getCurrentSession().subscribe((res) => {
-      this.name = res as string;
     });
   }
 }

@@ -1,5 +1,7 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
+import { ToastrService } from 'ngx-toastr';
 import { EventService } from '../../service/event.service';
+import { errorText } from '../../shared/helpers';
 
 @Component({
   selector: 'app-sessions',
@@ -9,16 +11,17 @@ import { EventService } from '../../service/event.service';
   standalone: false,
 })
 export class SessionsComponent implements OnInit {
-  constructor(private service: EventService) {}
-
-  ngOnInit(): void {
-    this.onRequest();
-  }
   eventlist: any[] = [];
 
-  onRequest() {
-    this.service.getAllSession().subscribe((res) => {
-      this.eventlist = res as any;
+  constructor(
+    private service: EventService,
+    private toastr: ToastrService,
+  ) {}
+
+  ngOnInit(): void {
+    this.service.getAllSession().subscribe({
+      next: (res) => (this.eventlist = res as any[]),
+      error: (err) => this.toastr.error(errorText(err, 'The sessions could not be loaded.')),
     });
   }
 }

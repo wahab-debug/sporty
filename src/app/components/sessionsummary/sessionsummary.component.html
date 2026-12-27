@@ -7,10 +7,10 @@
         id="sessionSelect"
         class="form-select mb-3"
         [(ngModel)]="selectedSession"
-        (change)="getSessionSummary(selectedSession)"
+        (ngModelChange)="loadSummary()"
       >
-        @for (session of sessionList; track session) {
-          <option [value]="session.id">Session {{ session.name }}</option>
+        @for (session of sessionList; track session.id) {
+          <option [ngValue]="session.id">{{ session.name }}</option>
         }
       </select>
     </div>
@@ -49,7 +49,7 @@
     }
     @if (!sessionSummary.finalList?.length) {
       <div class="alert alert-info">
-        No finalists data available for this session
+        No final has been decided in this session
       </div>
     }
     <!-- Top Scorers Section -->

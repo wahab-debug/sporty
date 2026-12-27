@@ -1,5 +1,6 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 import { SportruleService } from '../../../service/sportrule.service';
+import { errorText } from '../../../shared/helpers';
 
 @Component({
   selector: 'app-game-rules-mod',
@@ -8,32 +9,19 @@ import { SportruleService } from '../../../service/sportrule.service';
   changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
-export class GameRulesModComponent {
+export class GameRulesModComponent implements OnInit {
+  rule: { sport: string; rule_of_game: string } | null = null;
+  message = 'Loading...';
+
   constructor(private rulesService: SportruleService) {}
-  rule = {
-    sport: '',
-    rule_of_game: '',
-  };
 
   ngOnInit() {
-    this.onSubmit();
-  }
-  onSubmit() {
-    const id = Number(sessionStorage.getItem('id'));
-    this.rulesService.viewRulesPerEM(id).subscribe({
+    this.rulesService.viewRulesPerEM().subscribe({
       next: (res) => {
-        if (Array.isArray(res) && res.length > 0) {
-          this.rule = res[0]; // Assign the first object in the array to the rule object
-        } else {
-          console.error('No rules found in response');
-        }
-
-        // You can handle the response as needed here
+        this.rule = (res as any[])[0] ?? null;
+        this.message = 'No rules have been written for your sport yet.';
       },
-      error: (err) => {
-        console.error('Error fetching rules:', err);
-        // Handle error
-      },
+      error: (err) => (this.message = errorText(err, 'The rules could not be loaded.')),
     });
   }
 }

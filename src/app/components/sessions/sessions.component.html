@@ -2,7 +2,7 @@
   <h2 class="text-center mb-4">📅 Sessions</h2>
 
   <div class="row justify-content-center">
-    @for (s of eventlist; track s) {
+    @for (s of eventlist; track s.id) {
       <div class="col-md-6 col-lg-4 mb-4">
         <div class="card shadow-sm border-0 rounded-lg h-100 transition">
           <div class="card-body text-center p-4">

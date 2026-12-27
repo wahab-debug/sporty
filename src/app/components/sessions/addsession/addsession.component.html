@@ -6,7 +6,7 @@
           <h4 class="mb-0">Add Session Details</h4>
         </div>
         <div class="card-body">
-          <form #form="ngForm">
+          <form #form="ngForm" (ngSubmit)="onSessionAddReq()">
             <!-- Session Name -->
             <div class="mb-3">
               <label for="sessionName" class="form-label">Session Name</label>
@@ -68,8 +68,8 @@
             <!-- Submit Button -->
             <div class="text-center">
               <button
-                (click)="onSessionAddReq()"
-                [disabled]="form.invalid"
+                type="submit"
+                [disabled]="form.invalid || saving"
                 class="btn btn-primary w-100"
               >
                 Add Session
