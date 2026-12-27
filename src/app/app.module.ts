@@ -7,6 +7,7 @@ import { LoginComponent } from './components/login/login.component';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { authInterceptor } from './shared/auth.interceptor';
 import { EndMatchComponent } from './components/shared/end-match.component';
+import { BackupsComponent } from './components/backups/backups.component';
 import { EventFormComponent } from './components/shared/event-form.component';
 import { DeliveryGalleryComponent } from './components/shared/delivery-gallery.component';
 import { UserlistComponent } from './components/userlist/userlist.component';
@@ -95,6 +96,7 @@ import { TaskworkComponent } from './components/taskwork/taskwork.component';
     TaskworkComponent,
     EndMatchComponent,
     EventFormComponent,
+    BackupsComponent,
     DeliveryGalleryComponent,
   ],
   imports: [

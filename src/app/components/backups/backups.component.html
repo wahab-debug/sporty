@@ -1,0 +1,24 @@
+<div class="container my-5 text-start">
+  <h2>Backups</h2>
+  <p>
+    The server saves the database once a day and keeps the newest 14 copies. They are on the same server as the
+    website, so download one regularly and keep it somewhere private: it contains all data.
+  </p>
+  <div class="d-flex gap-2 mb-3">
+    <button type="button" class="btn btn-primary" [disabled]="creating" (click)="create()">
+      {{ creating ? "Saving..." : "Back up now" }}
+    </button>
+    <a class="btn btn-outline-secondary" [href]="service.picturesUrl" download>Download all pictures</a>
+  </div>
+  <ul class="list-group">
+    @for (backup of backups; track backup.name) {
+      <li class="list-group-item d-flex justify-content-between align-items-center">
+        <span>{{ backup.created | date: "medium" }}</span>
+        <span class="text-muted">{{ backup.size / 1024 | number: "1.0-0" }} kB</span>
+        <a [href]="service.downloadUrl(backup.name)" download>Download</a>
+      </li>
+    } @empty {
+      <li class="list-group-item text-muted">{{ loading ? "Loading..." : "No backup yet." }}</li>
+    }
+  </ul>
+</div>
