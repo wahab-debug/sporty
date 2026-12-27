@@ -1,11 +1,6 @@
-import {
-  Component,
-  DoCheck,
-  OnInit,
-  ChangeDetectionStrategy,
-} from '@angular/core';
-import { AuthService } from '../../service/auth.service';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { Router } from '@angular/router';
+import { AuthService } from '../../service/auth.service';
 
 @Component({
   selector: 'app-navbar',
@@ -14,41 +9,22 @@ import { Router } from '@angular/router';
   changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
-export class NavbarComponent implements DoCheck, OnInit {
-  isLoggedin = false;
-  isAdmin = false;
-  isMod = false;
-  isCaptain = false;
-  isUser = false;
-  reg = sessionStorage.getItem('registration_no');
-  role = sessionStorage.getItem('role');
+export class NavbarComponent {
   constructor(
     private service: AuthService,
     private router: Router,
-  ) {
-    this.isLoggedin = !!this.service.isLoggedIn();
+  ) {}
+
+  get isLoggedIn(): boolean {
+    return this.service.isLoggedIn();
   }
-  ngOnInit(): void {
-    this.updateUserRole();
+
+  get role(): string {
+    return this.service.getUserRole();
   }
+
   toggleAuth() {
-    if (this.isLoggedin) {
-      sessionStorage.removeItem('registration_no');
-      sessionStorage.removeItem('role');
-      this.isLoggedin = false;
-      this.router.navigate(['/login']);
-    } else {
-      this.router.navigate(['/login']);
-    }
-  }
-  ngDoCheck(): void {
-    this.updateUserRole();
-  }
-  private updateUserRole(): void {
-    const role = this.service.getUserRole();
-    this.isAdmin = role === 'Admin';
-    this.isMod = role === 'Mod';
-    this.isCaptain = role === 'Captain';
-    this.isUser = role === 'User';
+    this.service.logout();
+    this.router.navigate(['/login']);
   }
 }

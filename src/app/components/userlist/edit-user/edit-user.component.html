@@ -6,19 +6,7 @@
             <h3 class="mb-0">Edit User</h3>
           </div>
           <div class="card-body">
-            <form #form="ngForm" (submit)="onSubmit()">
-              <!-- ID Field -->
-              <div class="mb-3">
-                <label for="id" class="form-label">ID</label>
-                <input
-                  type="text"
-                  id="id"
-                  name="id"
-                  class="form-control"
-                  readonly
-                  [(ngModel)]="userDetail.id"
-                />
-              </div>
+            <form #form="ngForm" (ngSubmit)="onSubmit()">
               <!-- Name Field -->
               <div class="mb-3">
                 <label for="name" class="form-label">Name</label>
@@ -29,6 +17,8 @@
                   class="form-control"
                   placeholder="Enter name"
                   [(ngModel)]="userDetail.name"
+                  maxlength="100"
+                  required
                 />
               </div>
               <!-- Registration Number Field -->
@@ -41,6 +31,8 @@
                   class="form-control"
                   placeholder="Enter registration number"
                   [(ngModel)]="userDetail.registration_no"
+                  maxlength="30"
+                  required
                 />
               </div>
               <!-- Role Select Field -->
@@ -51,6 +43,7 @@
                   name="role"
                   class="form-select"
                   [(ngModel)]="userDetail.role"
+                  required
                 >
                   <option value="" disabled>Select a role</option>
                   <option value="Admin">Admin</option>
@@ -59,9 +52,24 @@
                   <option value="User">User</option>
                 </select>
               </div>
+              <!-- Password Field -->
+              <div class="mb-3">
+                <label for="password" class="form-label">New Password</label>
+                <input
+                  type="password"
+                  id="password"
+                  name="password"
+                  class="form-control"
+                  autocomplete="new-password"
+                  minlength="8"
+                  placeholder="Leave empty to keep the current password"
+                  [(ngModel)]="userDetail.password"
+                />
+              </div>
+
               <!-- Submit Button -->
               <div class="d-grid">
-                <button type="submit" class="btn btn-primary">
+                <button type="submit" class="btn btn-primary" [disabled]="form.invalid || saving">
                   Submit
                 </button>
               </div>

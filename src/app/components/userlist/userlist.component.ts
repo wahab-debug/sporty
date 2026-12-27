@@ -1,7 +1,7 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { User } from '../../model/user.model';
-import { AuthService } from '../../service/auth.service';
+import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 import { ToastrService } from 'ngx-toastr';
+import { AuthService } from '../../service/auth.service';
+import { errorText } from '../../shared/helpers';
 
 @Component({
   selector: 'app-userlist',
@@ -11,35 +11,17 @@ import { ToastrService } from 'ngx-toastr';
   standalone: false,
 })
 export class UserlistComponent implements OnInit {
-  userList: User[] = [];
+  userList: any[] = [];
+
   constructor(
     private service: AuthService,
     private toastr: ToastrService,
   ) {}
-  ngOnInit(): void {
-    this.onReq();
-  }
 
-  onReq() {
+  ngOnInit(): void {
     this.service.getAllUsers().subscribe({
-      next: (res) => {
-        this.userList = res as User[];
-      },
-      error: (err) => {
-        console.log(err);
-      },
+      next: (res) => (this.userList = res as any[]),
+      error: (err) => this.toastr.error(errorText(err, 'The users could not be loaded.')),
     });
-  }
-  removeUser(id: any) {
-    if (confirm('Are you sure?')) {
-      this.service.removeData(id).subscribe({
-        next: (res) => {
-          this.toastr.success('deleted');
-        },
-        error: (err) => {
-          this.toastr.warning(err.message);
-        },
-      });
-    }
   }
 }

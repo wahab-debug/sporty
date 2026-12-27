@@ -13,6 +13,7 @@
       >
       <input
         type="text"
+        autocomplete="username"
         id="registration_no"
         name="registration_no"
         class="form-control"
@@ -35,6 +36,7 @@
       <label for="password" class="form-label">Enter Password</label>
       <input
         type="password"
+        autocomplete="current-password"
         id="password"
         name="password"
         class="form-control"
@@ -55,7 +57,7 @@
     <!-- Login Button -->
     <button
       type="submit"
-      [disabled]="form.invalid"
+      [disabled]="form.invalid || busy"
       class="btn btn-primary w-100"
     >
       Login

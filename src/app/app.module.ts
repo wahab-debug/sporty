@@ -2,10 +2,13 @@ import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
-import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms'
 import { LoginComponent } from './components/login/login.component';
-import { HttpClient, HttpClientModule } from '@angular/common/http';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { authInterceptor } from './shared/auth.interceptor';
+import { EndMatchComponent } from './components/shared/end-match.component';
+import { EventFormComponent } from './components/shared/event-form.component';
+import { DeliveryGalleryComponent } from './components/shared/delivery-gallery.component';
 import { UserlistComponent } from './components/userlist/userlist.component';
 import { DashboardComponent } from './components/dashboard/dashboard.component';
 import { NavbarComponent } from './components/navbar/navbar.component';
@@ -90,21 +93,19 @@ import { TaskworkComponent } from './components/taskwork/taskwork.component';
     SearchbarsComponent,
     NotificationsComponent,
     TaskworkComponent,
-  
-    
+    EndMatchComponent,
+    EventFormComponent,
+    DeliveryGalleryComponent,
   ],
   imports: [
     BrowserModule,
     AppRoutingModule,
-    FormsModule,   
-    HttpClientModule ,
+    FormsModule,
     ToastrModule.forRoot(),
     ReactiveFormsModule,
   ],
   providers: [
-    provideAnimationsAsync(),
-    HttpClient
-
+    provideHttpClient(withInterceptors([authInterceptor])),
   ],
   bootstrap: [AppComponent]
 })

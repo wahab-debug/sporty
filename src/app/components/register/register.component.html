@@ -59,7 +59,8 @@
         placeholder="Password"
         [(ngModel)]="signupObj.password"
         #pwd="ngModel"
-        minlength="5"
+        minlength="8"
+        autocomplete="new-password"
         required
       />
       @if (pwd.touched && pwd.invalid) {
@@ -68,36 +69,35 @@
             <small>Password is required.</small>
           }
           @if (pwd.errors?.minlength) {
-            <small>Password must be at least 5 characters long.</small>
+            <small>Password must be at least 8 characters long.</small>
           }
         </div>
       }
     </div>
 
     <!-- Confirm Password Field -->
-    <!-- <div class="mb-3 text-start">
-    <label for="confirm_password" class="form-label">Re-enter Password</label>
-    <input
-      type="password"
-      id="confirm_password"
-      name="confirm_password"
-      class="form-control"
-      placeholder="Confirm Password"
-      [(ngModel)]="signupObj.confirm_password"
-      #confirmPwd="ngModel"
-      required
+    <div class="mb-3 text-start">
+      <label for="confirm_password" class="form-label">Re-enter Password</label>
+      <input
+        type="password"
+        id="confirm_password"
+        name="confirm_password"
+        class="form-control"
+        autocomplete="new-password"
+        [(ngModel)]="confirmPassword"
+        #confirmPwd="ngModel"
+        required
       />
-    <div *ngIf="confirmPwd.touched && confirmPwd.invalid" class="text-danger">
-      <small *ngIf="confirmPwd.errors?.required">Confirm password is required.</small>
-      <small *ngIf="signupObj.password !== signupObj.confirm_password && confirmPwd.touched">Passwords do not match.</small>
+      @if (confirmPwd.touched && confirmPassword !== signupObj.password) {
+        <div class="text-danger"><small>Passwords do not match.</small></div>
+      }
     </div>
-  </div> -->
 
     <!-- Register Button -->
     <div class="mb-3">
       <button
         type="submit"
-        [disabled]="form.invalid"
+        [disabled]="form.invalid || confirmPassword !== signupObj.password || busy"
         class="btn btn-primary w-100"
       >
         Register
