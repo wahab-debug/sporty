@@ -1,23 +1,21 @@
 <div class="container mt-5">
-    <h2 class="text-center mb-4">📅 Sessions</h2>
-  
-    <div class="row justify-content-center">
-      <div class="col-md-6 col-lg-4 mb-4" *ngFor="let s of eventlist">
+  <h2 class="text-center mb-4">📅 Sessions</h2>
+
+  <div class="row justify-content-center">
+    @for (s of eventlist; track s) {
+      <div class="col-md-6 col-lg-4 mb-4">
         <div class="card shadow-sm border-0 rounded-lg h-100 transition">
           <div class="card-body text-center p-4">
-            
             <h5 class="card-title text-primary fw-bold">{{ s.name }}</h5>
-            
-            <hr class="my-3">
-  
+            <hr class="my-3" />
             <p class="card-text text-muted">
-              <strong>🟢 Start Date:</strong> {{ s.start_date | date: 'longDate' }} <br>
-              <strong>🔴 End Date:</strong> {{ s.end_date | date: 'longDate' }}
+              <strong>🟢 Start Date:</strong>
+              {{ s.start_date | date: "longDate" }} <br />
+              <strong>🔴 End Date:</strong> {{ s.end_date | date: "longDate" }}
             </p>
-  
           </div>
         </div>
       </div>
-    </div>
+    }
   </div>
-  
+</div>

@@ -1,39 +1,51 @@
 <div class="motm-container">
-    <h2>Select Man of the Match</h2>
-    
-    <div *ngIf="players.length > 0; else noPlayers">
+  <h2>Select Man of the Match</h2>
+
+  @if (players.length > 0) {
+    <div>
       <form (ngSubmit)="onSubmit()" #motmForm="ngForm">
         <div class="form-group">
           <label>Select Player:</label>
           <select [(ngModel)]="selectedPlayerId" name="player" required>
-            <option *ngFor="let player of players" [value]="player.playerId">
-                {{ player.playerName }} ({{ player.team }} - {{ player.reg_no }})
+            @for (player of players; track player) {
+              <option [value]="player.playerId">
+                {{ player.playerName }} ({{ player.team }} -
+                {{ player.reg_no }})
               </option>
+            }
           </select>
         </div>
-  
         <div class="form-group">
           <label>Upload Player Image:</label>
-          <input type="file" (change)="onFileSelected($event)" accept="image/*" required>
+          <input
+            type="file"
+            (change)="onFileSelected($event)"
+            accept="image/*"
+            required
+          />
         </div>
-  
-        <button type="submit" [disabled]="!motmForm.form.valid || !uploadedImage">
+        <button
+          type="submit"
+          [disabled]="!motmForm.form.valid || !uploadedImage"
+        >
           Submit Man of the Match
         </button>
       </form>
-  
-      <div *ngIf="successMessage" class="success-message">
-        {{ successMessage }}
-      </div>
-      <div *ngIf="errorMessage" class="error-message">
-        {{ errorMessage }}
-      </div>
+      @if (successMessage) {
+        <div class="success-message">
+          {{ successMessage }}
+        </div>
+      }
+      @if (errorMessage) {
+        <div class="error-message">
+          {{ errorMessage }}
+        </div>
+      }
     </div>
-  
-    <ng-template #noPlayers>
-      <p>No players found for this match</p>
-    </ng-template>
-  </div>
+  } @else {
+    <p>No players found for this match</p>
+  }
+</div>
 
-  <!-- fetch match score board for man of the match -->
-  <app-cricketscore [showPerballUpdate]="false"></app-cricketscore>
+<!-- fetch match score board for man of the match -->
+<app-cricketscore [showPerballUpdate]="false"></app-cricketscore>

@@ -2,140 +2,184 @@
 <div class="container mt-4">
   <!-- Winner/Loser Selection Section -->
   <!-- <div class="card mb-4 shadow">
-      <div class="card-header bg-primary text-white">
-          <h4>Declare Match Result</h4>
+  <div class="card-header bg-primary text-white">
+    <h4>Declare Match Result</h4>
+  </div>
+  <div class="card-body">
+    <div class="row g-3">
+      <div class="col-md-6">
+        <div class="team-card">
+          <h5>Select Winner</h5>
+          <select class="form-select" [(ngModel)]="selectedWinnerId">
+            <option *ngFor="let team of playingTeams" [value]="team.teamid">
+              {{ team.Tname }}
+            </option>
+          </select>
+        </div>
       </div>
-      <div class="card-body">
-          <div class="row g-3">
-              <div class="col-md-6">
-                  <div class="team-card">
-                      <h5>Select Winner</h5>
-                      <select class="form-select" [(ngModel)]="selectedWinnerId">
-                          <option *ngFor="let team of playingTeams" [value]="team.teamid">
-                              {{ team.Tname }}
-                          </option>
-                      </select>
-                  </div>
-              </div>
 
-              <div class="col-md-6">
-                  <div class="team-card">
-                      <h5>Select Loser</h5>
-                      <select class="form-select" [(ngModel)]="selectedLoserId">
-                          <option *ngFor="let team of playingTeams" [value]="team.teamid">
-                              {{ team.Tname }}
-                          </option>
-                      </select>
-                  </div>
-              </div>
-
-              <div class="col-12 text-center mt-3">
-                  <button class="btn btn-success" 
-                          (click)="submitResult()"
-                          [disabled]="!selectedWinnerId || !selectedLoserId">
-                      Submit Result
-                  </button>
-              </div>
-          </div>
-          <div *ngIf="playingTeams.length === 0" class="text-center">
-              <div class="spinner-border text-primary" role="status"></div>
-              <p class="mt-2">Loading teams...</p>
-          </div>
+      <div class="col-md-6">
+        <div class="team-card">
+          <h5>Select Loser</h5>
+          <select class="form-select" [(ngModel)]="selectedLoserId">
+            <option *ngFor="let team of playingTeams" [value]="team.teamid">
+              {{ team.Tname }}
+            </option>
+          </select>
+        </div>
       </div>
-  </div> -->
+
+      <div class="col-12 text-center mt-3">
+        <button class="btn btn-success"
+          (click)="submitResult()"
+          [disabled]="!selectedWinnerId || !selectedLoserId">
+          Submit Result
+        </button>
+      </div>
+    </div>
+    <div *ngIf="playingTeams.length === 0" class="text-center">
+      <div class="spinner-border text-primary" role="status"></div>
+      <p class="mt-2">Loading teams...</p>
+    </div>
+  </div>
+</div> -->
 
   <!-- Match Events Section -->
   <!-- Add Event Form (unchanged except for removal of winner team dropdown) -->
-    <div class="card shadow">
-        <div class="card-body">
-        <form #eventForm="ngForm" (ngSubmit)="addEvent()">
-            <div class="row g-3">
-            <!-- Event Type -->
-            <div class="col-md-4">
-                <label class="form-label">Event Type</label>
-                <select class="form-select" [(ngModel)]="eventData.event_type" name="eventType" required>
-                <option value="">Select Event</option>
-                <option value="Strategic Move">Strategic Move</option>
-                <option value="Counterplay">Counterplay</option>
-                <option value="Special Action">Special Action</option>
-                <option value="Time Out">Time Out</option>
-                </select>
-            </div>
-    
-            <!-- Event Image -->
-            <div class="col-md-4">
-                <label class="form-label">Event Image</label>
-                <input type="file" class="form-control" (change)="onEventImageSelected($event)" accept="image/*">
-            </div>
-    
-            <!-- Description -->
-            <div class="col-12">
-                <label class="form-label">Description</label>
-                <textarea class="form-control" rows="3" [(ngModel)]="eventData.event_description" name="description" ></textarea>
-            </div>
-    
-            <!-- Primary Player -->
-            <div class="col-md-6">
-                <label class="form-label">Primary Player</label>
-                <select class="form-select" [(ngModel)]="eventData.player_id" name="playerId">
-                <option value="">Select Player</option>
-                <optgroup *ngFor="let team of playingTeams" [label]="team.Tname">
-                    <!-- Pass team.Tname to correctly filter players -->
-                    <option *ngFor="let player of getTeamPlayers(team.Tname)" [value]="player.playerId">
-                    {{ player.playerName }} ({{ player.reg_no }})
+  <div class="card shadow">
+    <div class="card-body">
+      <form #eventForm="ngForm" (ngSubmit)="addEvent()">
+        <div class="row g-3">
+          <!-- Event Type -->
+          <div class="col-md-4">
+            <label class="form-label">Event Type</label>
+            <select
+              class="form-select"
+              [(ngModel)]="eventData.event_type"
+              name="eventType"
+              required
+            >
+              <option value="">Select Event</option>
+              <option value="Strategic Move">Strategic Move</option>
+              <option value="Counterplay">Counterplay</option>
+              <option value="Special Action">Special Action</option>
+              <option value="Time Out">Time Out</option>
+            </select>
+          </div>
+
+          <!-- Event Image -->
+          <div class="col-md-4">
+            <label class="form-label">Event Image</label>
+            <input
+              type="file"
+              class="form-control"
+              (change)="onEventImageSelected($event)"
+              accept="image/*"
+            />
+          </div>
+
+          <!-- Description -->
+          <div class="col-12">
+            <label class="form-label">Description</label>
+            <textarea
+              class="form-control"
+              rows="3"
+              [(ngModel)]="eventData.event_description"
+              name="description"
+            ></textarea>
+          </div>
+
+          <!-- Primary Player -->
+          <div class="col-md-6">
+            <label class="form-label">Primary Player</label>
+            <select
+              class="form-select"
+              [(ngModel)]="eventData.player_id"
+              name="playerId"
+            >
+              <option value="">Select Player</option>
+              @for (team of playingTeams; track team) {
+                <optgroup [label]="team.Tname">
+                  <!-- Pass team.Tname to correctly filter players -->
+                  @for (player of getTeamPlayers(team.Tname); track player) {
+                    <option [value]="player.playerId">
+                      {{ player.playerName }} ({{ player.reg_no }})
                     </option>
+                  }
                 </optgroup>
-                </select>
-            </div>
-    
-            <!-- Secondary Player -->
-            <div class="col-md-6">
-                <label class="form-label">Secondary Player</label>
-                <select class="form-select" [(ngModel)]="eventData.secondary_player_id" name="secondaryPlayerId">
-                <option value="">Select Player</option>
-                <optgroup *ngFor="let team of playingTeams" [label]="team.Tname">
-                    <!-- Pass team.Tname to correctly filter players -->
-                    <option *ngFor="let player of getTeamPlayers(team.Tname)" [value]="player.playerId">
-                    {{ player.playerName }} ({{ player.reg_no }})
+              }
+            </select>
+          </div>
+
+          <!-- Secondary Player -->
+          <div class="col-md-6">
+            <label class="form-label">Secondary Player</label>
+            <select
+              class="form-select"
+              [(ngModel)]="eventData.secondary_player_id"
+              name="secondaryPlayerId"
+            >
+              <option value="">Select Player</option>
+              @for (team of playingTeams; track team) {
+                <optgroup [label]="team.Tname">
+                  <!-- Pass team.Tname to correctly filter players -->
+                  @for (player of getTeamPlayers(team.Tname); track player) {
+                    <option [value]="player.playerId">
+                      {{ player.playerName }} ({{ player.reg_no }})
                     </option>
+                  }
                 </optgroup>
-                </select>
-            </div>
-    
-            <!-- Submit Button for Adding Event -->
-            <div class="col-12">
-                <button type="submit" class="btn btn-warning" [disabled]="eventForm.invalid || addingEvent">
-                Add Event
-                </button>
-            </div>
-            </div>
-        </form>
+              }
+            </select>
+          </div>
+
+          <!-- Submit Button for Adding Event -->
+          <div class="col-12">
+            <button
+              type="submit"
+              class="btn btn-warning"
+              [disabled]="eventForm.invalid || addingEvent"
+            >
+              Add Event
+            </button>
+          </div>
         </div>
+      </form>
     </div>
-  
-    <!-- End Match Section -->
-    <div class="card shadow mt-4">
-        <div class="card-body">
-        <form #endMatchForm="ngForm" (ngSubmit)="endMatch()">
-            <div class="row g-3">
-            <div class="col-md-6">
-                <label class="form-label">Select Winner Team</label>
-                <select class="form-select" [(ngModel)]="selectedWinnerTeamId" name="winnerTeamId" required>
-                <option value="">Select Winner Team</option>
-                <option *ngFor="let team of playingTeams" [value]="team.teamid">
-                    {{ team.Tname }}
+  </div>
+
+  <!-- End Match Section -->
+  <div class="card shadow mt-4">
+    <div class="card-body">
+      <form #endMatchForm="ngForm" (ngSubmit)="endMatch()">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label">Select Winner Team</label>
+            <select
+              class="form-select"
+              [(ngModel)]="selectedWinnerTeamId"
+              name="winnerTeamId"
+              required
+            >
+              <option value="">Select Winner Team</option>
+              @for (team of playingTeams; track team) {
+                <option [value]="team.teamid">
+                  {{ team.Tname }}
                 </option>
-                </select>
-            </div>
-            <div class="col-12">
-                <button type="submit" class="btn btn-danger" [disabled]="endMatchForm.invalid">
-                End Match
-                </button>
-            </div>
-            </div>
-        </form>
+              }
+            </select>
+          </div>
+          <div class="col-12">
+            <button
+              type="submit"
+              class="btn btn-danger"
+              [disabled]="endMatchForm.invalid"
+            >
+              End Match
+            </button>
+          </div>
         </div>
+      </form>
     </div>
-  
-  
+  </div>
 </div>

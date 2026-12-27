@@ -1,7 +1,11 @@
-import { Component, Input, OnInit } from '@angular/core';
+import {
+  Component,
+  Input,
+  OnInit,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { CricketspecialService } from '../../../service/cricketspecial.service';
 import { ActivatedRoute } from '@angular/router';
-
 
 interface Extras {
   noBalls: number;
@@ -16,23 +20,26 @@ interface ApiResponse {
 @Component({
   selector: 'app-cricketscore',
   templateUrl: './cricketscore.component.html',
-  styleUrls: ['./cricketscore.component.css']
+  styleUrls: ['./cricketscore.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class CricketscoreComponent implements OnInit {
   extras: Extras = { noBalls: 0, wides: 0, totalExtras: 0 };
-  ApiResponse:any = {
-    PlayersScore : {},
-    RunwithExtra : {},
+  ApiResponse: any = {
+    PlayersScore: {},
+    RunwithExtra: {},
     bowlingStats: [],
-    winnerId : null
+    winnerId: null,
   };
-  matchId:number = 0;
+  matchId: number = 0;
   @Input() showPerballUpdate: boolean = true;
   loadMoreClicked: boolean = false;
 
-
-
-  constructor(private cricketService: CricketspecialService, private route: ActivatedRoute) { }
+  constructor(
+    private cricketService: CricketspecialService,
+    private route: ActivatedRoute,
+  ) {}
 
   ngOnInit(): void {
     this.getMatchDetails();
@@ -42,14 +49,11 @@ export class CricketscoreComponent implements OnInit {
   getMatchDetails(): void {
     this.matchId = Number(this.route.snapshot.paramMap.get('id'));
     this.cricketService.getMatchScore(this.matchId).subscribe((response) => {
-      this.ApiResponse = response;  
+      this.ApiResponse = response;
     });
   }
-  getImages(){
-    
-  }
+  getImages() {}
   loadMore(): void {
-    this.loadMoreClicked = true;  // This will load the app-motm component
+    this.loadMoreClicked = true; // This will load the app-motm component
   }
-    
 }

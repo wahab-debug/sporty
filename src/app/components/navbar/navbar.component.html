@@ -1,45 +1,84 @@
-<nav class="navbar navbar-expand-lg navbar-dark custom-navbar shadow" style="background-color: #6557B8;">
+<nav
+  class="navbar navbar-expand-lg navbar-dark custom-navbar shadow"
+  style="background-color: #6557b8"
+>
   <div class="container-fluid">
     <a href="" class="navbar-brand fw-bold text-white">🏆 Sporty</a>
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" 
-            data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent"
-            aria-expanded="false" aria-label="Toggle navigation">
+    <button
+      class="navbar-toggler"
+      type="button"
+      data-bs-toggle="collapse"
+      data-bs-target="#navbarSupportedContent"
+      aria-controls="navbarSupportedContent"
+      aria-expanded="false"
+      aria-label="Toggle navigation"
+    >
       <span class="navbar-toggler-icon"></span>
     </button>
-    
+
     <div class="collapse navbar-collapse" id="navbarSupportedContent">
       <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-        
         <!-- Admin Links -->
-        <ng-container *ngIf="isAdmin">
+        @if (isAdmin) {
           <li class="nav-item">
             <a class="nav-link" routerLink="/userlist">👤 Users</a>
           </li>
           <li class="nav-item dropdown">
-            <a class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown">🏅 Sports</a>
+            <a
+              class="nav-link dropdown-toggle"
+              role="button"
+              data-bs-toggle="dropdown"
+              >🏅 Sports</a
+            >
             <ul class="dropdown-menu">
-              <li><a class="dropdown-item" routerLink="/addsport">➕ Add Sports</a></li>
-              <li><a class="dropdown-item" routerLink="/appgames">📜 Sports List</a></li>
-              <li><a class="dropdown-item" routerLink="/offergames">🏆 Offer Games</a></li>
+              <li>
+                <a class="dropdown-item" routerLink="/addsport"
+                  >➕ Add Sports</a
+                >
+              </li>
+              <li>
+                <a class="dropdown-item" routerLink="/appgames"
+                  >📜 Sports List</a
+                >
+              </li>
+              <li>
+                <a class="dropdown-item" routerLink="/offergames"
+                  >🏆 Offer Games</a
+                >
+              </li>
             </ul>
           </li>
           <li class="nav-item dropdown">
-            <a class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown" routerLink="/session">📆 Session</a>
+            <a
+              class="nav-link dropdown-toggle"
+              role="button"
+              data-bs-toggle="dropdown"
+              routerLink="/session"
+              >📆 Session</a
+            >
             <ul class="dropdown-menu">
-              <li><a class="dropdown-item" routerLink="/addsession">➕ Add Session</a></li>
-              <li><a class="dropdown-item" routerLink="/allsports">🎮 Games in Session</a></li>
+              <li>
+                <a class="dropdown-item" routerLink="/addsession"
+                  >➕ Add Session</a
+                >
+              </li>
+              <li>
+                <a class="dropdown-item" routerLink="/allsports"
+                  >🎮 Games in Session</a
+                >
+              </li>
             </ul>
           </li>
           <li class="nav-item">
             <a class="nav-link" routerLink="/rules">⚖️ Set Instructions</a>
           </li>
           <!-- <li class="nav-item">
-            <a class="nav-link" routerLink="/sessionsummary">📊 Event Summary</a>
-          </li> -->
-        </ng-container>
+          <a class="nav-link" routerLink="/sessionsummary">📊 Event Summary</a>
+        </li> -->
+        }
 
         <!-- Mod Links -->
-        <ng-container *ngIf="isMod">
+        @if (isMod) {
           <li class="nav-item">
             <a class="nav-link" routerLink="/allsports">🏅 Sports</a>
           </li>
@@ -50,16 +89,33 @@
             <a class="nav-link" routerLink="/teams">👥 Teams</a>
           </li>
           <li class="nav-item dropdown">
-            <a class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown">🛠️ Manage Schedules</a>
+            <a
+              class="nav-link dropdown-toggle"
+              role="button"
+              data-bs-toggle="dropdown"
+              >🛠️ Manage Schedules</a
+            >
             <ul class="dropdown-menu">
-              <li><a class="dropdown-item" routerLink="/schedules/create-schedule/:game">➕ Create Schedule</a></li>
-              <li><a class="dropdown-item" routerLink="/schedules/update-schedule/:game">✏️ Update Schedule</a></li>
+              <li>
+                <a
+                  class="dropdown-item"
+                  routerLink="/schedules/create-schedule/:game"
+                  >➕ Create Schedule</a
+                >
+              </li>
+              <li>
+                <a
+                  class="dropdown-item"
+                  routerLink="/schedules/update-schedule/:game"
+                  >✏️ Update Schedule</a
+                >
+              </li>
             </ul>
           </li>
-        </ng-container>
+        }
 
         <!-- Captain & User Links -->
-        <ng-container *ngIf="isCaptain || isUser">
+        @if (isCaptain || isUser) {
           <li class="nav-item">
             <a class="nav-link" routerLink="/allsports">🏅 Sports</a>
           </li>
@@ -69,14 +125,16 @@
           <li class="nav-item">
             <a class="nav-link" routerLink="/my-team">👥 My Team</a>
           </li>
-        </ng-container>
+        }
 
         <!-- Common Links -->
         <li class="nav-item">
           <a class="nav-link" routerLink="/enroll-team">✅ Enroll Team</a>
         </li>
         <li class="nav-item">
-          <a class="nav-link" routerLink="/commonInstructions">📖 Instructions</a>
+          <a class="nav-link" routerLink="/commonInstructions"
+            >📖 Instructions</a
+          >
         </li>
         <li class="nav-item">
           <a class="nav-link" routerLink="/cricket-search">Task Query</a>
@@ -85,8 +143,12 @@
 
       <!-- Login/Logout Button -->
       <form role="search" class="d-flex">
-        <button class="btn btn-outline-light px-4" type="button" (click)="toggleAuth()">
-          {{ isLoggedin ? '🚪 Logout' : '🔐 Login' }}
+        <button
+          class="btn btn-outline-light px-4"
+          type="button"
+          (click)="toggleAuth()"
+        >
+          {{ isLoggedin ? "🚪 Logout" : "🔐 Login" }}
         </button>
       </form>
     </div>

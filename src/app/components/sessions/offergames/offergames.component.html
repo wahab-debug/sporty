@@ -18,7 +18,9 @@
                 required
               >
                 <option value="" disabled selected>Select a sport</option>
-                <option *ngFor="let b of sports" [value]="b.id">{{ b.game }}</option>
+                @for (b of sports; track b) {
+                  <option [value]="b.id">{{ b.game }}</option>
+                }
               </select>
             </div>
 
@@ -33,15 +35,19 @@
                 required
               >
                 <option value="" disabled selected>Select a manager</option>
-                <option *ngFor="let c of managers" [value]="c.id">
-                  {{ c.name }} ({{ c.registration_no }})
-                </option>
+                @for (c of managers; track c) {
+                  <option [value]="c.id">
+                    {{ c.name }} ({{ c.registration_no }})
+                  </option>
+                }
               </select>
             </div>
 
             <!-- Select Max Teams Allowed -->
             <div class="mb-3">
-              <label for="teamsDropdown" class="form-label">Max Teams Allowed</label>
+              <label for="teamsDropdown" class="form-label"
+                >Max Teams Allowed</label
+              >
               <select
                 id="teamsDropdown"
                 class="form-select"
@@ -50,13 +56,19 @@
                 required
               >
                 <option value="" disabled selected>Select max teams</option>
-                <option *ngFor="let teams of [4, 8, 16, 32]" [value]="teams">{{ teams }}</option>
+                @for (teams of [4, 8, 16, 32]; track teams) {
+                  <option [value]="teams">{{ teams }}</option>
+                }
               </select>
             </div>
 
             <!-- Submit Button -->
             <div class="text-center">
-              <button type="submit" class="btn btn-primary w-100" [disabled]="form.invalid">
+              <button
+                type="submit"
+                class="btn btn-primary w-100"
+                [disabled]="form.invalid"
+              >
                 Assign Manager
               </button>
             </div>

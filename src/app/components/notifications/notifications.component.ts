@@ -1,19 +1,21 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ToastrService } from 'ngx-toastr';
 import { NotificationService } from '../../service/notification.service';
 
 @Component({
   selector: 'app-notifications',
   templateUrl: './notifications.component.html',
-  styleUrl: './notifications.component.css'
+  styleUrl: './notifications.component.css',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class NotificationsComponent implements OnInit {
   notifications: any[] = [];
 
   constructor(
     private toastr: ToastrService,
-    private notificationService: NotificationService
-  ) { }
+    private notificationService: NotificationService,
+  ) {}
 
   ngOnInit() {
     this.loadNotifications();
@@ -33,7 +35,7 @@ export class NotificationsComponent implements OnInit {
       error: (err) => {
         this.toastr.error('Failed to load notifications');
         console.error('Notification error:', err);
-      }
+      },
     });
   }
 
@@ -51,7 +53,6 @@ export class NotificationsComponent implements OnInit {
     //   }
     // });
     console.log(fixtureId);
-    
   }
 }
 

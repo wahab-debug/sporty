@@ -1,5 +1,5 @@
 // perballupdate.component.ts
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { CricketspecialService } from '../../../../service/cricketspecial.service';
 import { ToastrService } from 'ngx-toastr';
 import { ActivatedRoute } from '@angular/router';
@@ -8,7 +8,9 @@ import { TeamService } from '../../../../service/team.service';
 @Component({
   selector: 'app-perballupdate',
   templateUrl: './perballupdate.component.html',
-  styleUrls: ['./perballupdate.component.css']
+  styleUrls: ['./perballupdate.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class PerballupdateComponent implements OnInit {
   team1Data: any[] = [];
@@ -25,8 +27,8 @@ export class PerballupdateComponent implements OnInit {
     private cricketService: CricketspecialService,
     private teamService: TeamService,
     private toastr: ToastrService,
-    private route: ActivatedRoute
-  ) { }
+    private route: ActivatedRoute,
+  ) {}
 
   ngOnInit(): void {
     this.fixtureId = this.route.snapshot.params['id'];
@@ -39,14 +41,14 @@ export class PerballupdateComponent implements OnInit {
         // Store raw data
         this.team1Data = res.team1;
         this.team2Data = res.team2;
-        
+
         // Get team names
         this.getTeamNames(res);
-        
+
         // Initial display
         this.updateDisplayedData();
       },
-      error: (err) => this.toastr.error('Error loading match data')
+      error: (err) => this.toastr.error('Error loading match data'),
     });
   }
 
@@ -55,7 +57,7 @@ export class PerballupdateComponent implements OnInit {
       next: (res: any) => {
         this.team1Name = res.Team1;
         this.team2Name = res.Team2;
-      }
+      },
     });
   }
 
