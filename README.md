@@ -11,7 +11,13 @@ Angular 22, Bootstrap 5.
 2. `npm install`
 3. `npm start`, then open `http://localhost:4200`.
 
+`npm start` passes requests for the API on to that address (`proxy.conf.json`).
+
 ## Publish it
+
+Recommended: copy the contents of `dist/sporty/browser` into the published folder of the API and leave
+`public/config.js` as it is. Website and API then share one link. The steps below are for a separate host;
+both addresses must then belong to the same domain, or the browser does not send the login cookie.
 
 1. Write the address of the API in `public/config.js`:
 
@@ -43,7 +49,7 @@ The website only hides pages. The API checks every request, so changing the role
 ## Where things are
 
 - `src/app/service` – one service per part of the API
-- `src/app/shared` – helpers and the interceptor that sends the login token
+- `src/app/shared` – helpers, picture conversion to WebP and the interceptor for requests to the API
 - `src/app/guard` – which role may open which page
 - `src/app/components/scoring` – scoring pages, one per scoring type; cricket rules are in `sc-cricket/cricket-rules.ts`
 - `src/app/components/scoreboard` – public scoreboards, one per scoring type
