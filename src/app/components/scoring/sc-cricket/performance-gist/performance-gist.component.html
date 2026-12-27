@@ -1,51 +1,33 @@
 <div class="motm-container">
   <h2>Select Man of the Match</h2>
-
-  @if (players.length > 0) {
-    <div>
-      <form (ngSubmit)="onSubmit()" #motmForm="ngForm">
-        <div class="form-group">
-          <label>Select Player:</label>
-          <select [(ngModel)]="selectedPlayerId" name="player" required>
-            @for (player of players; track player) {
-              <option [value]="player.playerId">
-                {{ player.playerName }} ({{ player.team }} -
-                {{ player.reg_no }})
-              </option>
+  <form (ngSubmit)="onSubmit()">
+    <div class="form-group">
+      <label for="player">Select Player:</label>
+      <select id="player" name="player" [(ngModel)]="selectedPlayerId">
+        <option [ngValue]="null">Select</option>
+        @for (team of teams; track team.teamid) {
+          <optgroup [label]="team.Tname">
+            @for (player of team.players; track player.playerId) {
+              <option [ngValue]="player.playerId">{{ player.playerName }} ({{ player.reg_no }})</option>
             }
-          </select>
-        </div>
-        <div class="form-group">
-          <label>Upload Player Image:</label>
-          <input
-            type="file"
-            (change)="onFileSelected($event)"
-            accept="image/*"
-            required
-          />
-        </div>
-        <button
-          type="submit"
-          [disabled]="!motmForm.form.valid || !uploadedImage"
-        >
-          Submit Man of the Match
-        </button>
-      </form>
-      @if (successMessage) {
-        <div class="success-message">
-          {{ successMessage }}
-        </div>
-      }
-      @if (errorMessage) {
-        <div class="error-message">
-          {{ errorMessage }}
-        </div>
-      }
+          </optgroup>
+        }
+      </select>
     </div>
-  } @else {
-    <p>No players found for this match</p>
-  }
+    <div class="form-group">
+      <label for="playerImage">Upload Player Image:</label>
+      <input
+        #playerImage
+        id="playerImage"
+        type="file"
+        (change)="onFileSelected(playerImage)"
+        accept="image/jpeg,image/png,image/gif,image/webp"
+      />
+    </div>
+    <button type="submit" [disabled]="!selectedPlayerId || !image || saving">
+      {{ saving ? "Saving..." : "Submit Man of the Match" }}
+    </button>
+  </form>
 </div>
-
 <!-- fetch match score board for man of the match -->
 <app-cricketscore [showPerballUpdate]="false"></app-cricketscore>

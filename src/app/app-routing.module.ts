@@ -4,7 +4,7 @@ import { UserlistComponent } from './components/userlist/userlist.component';
 import { LoginComponent } from './components/login/login.component';
 import { DashboardComponent } from './components/dashboard/dashboard.component';
 import { RegisterComponent } from './components/register/register.component';
-import { AuthGuard } from './guard/auth.guard';
+import { requireLogin } from './guard/auth.guard';
 import { SessionsComponent } from './components/sessions/sessions.component';
 import { AddsessionComponent } from './components/sessions/addsession/addsession.component';
 import { AddsportComponent } from './components/sessions/sports/addsport/addsport.component';
@@ -34,167 +34,45 @@ import { NotificationsComponent } from './components/notifications/notifications
 import { TaskworkComponent } from './components/taskwork/taskwork.component';
 
 const routes: Routes = [
-  
-  {
-    path:'',
-    component: DashboardComponent, 
-  },
-  {
-    path:'userlist',
-    component: UserlistComponent,
-    canActivate:[AuthGuard]
-  },
-  {
-    path:'userlist/edit/:registration_no',
-    component: EditUserComponent,
-    canActivate:[AuthGuard]
-  },
-  {
-    path:'register',
-    component: RegisterComponent
-  },
-  {
-    path:'login',
-    component:LoginComponent
-  },
-  {
-    path: 'dashboard',
-    component: DashboardComponent,
-    canActivate:[AuthGuard]
-  },
-  {
-    path: 'session',
-    component: SessionsComponent,
-  },
-  {
-    path: 'addsession',
-    component: AddsessionComponent,
-    canActivate:[AuthGuard]
-  },
-  {
-    path: 'addsport',
-    component: AddsportComponent,
-    canActivate:[AuthGuard]
-  },
-  {
-    path: 'allsports',
-    component: SportsComponent
-  },
-  {
-    path: 'appgames',
-    component: GamesComponent,
-    canActivate: [AuthGuard]
-  },
-  {
-    path:'offergames',
-    component: OffergamesComponent,
-    canActivate:[AuthGuard]
-  },
- {
-    path:'allsports/schedules/:game',
-    component: SchedulesComponent,
-  },
-  {
-    path:'schedules/:game',
-    component: SchedulesComponent,
-  },
-  {
-    path:'schedules/create-schedule/:game',
-    component: CreateScheduleComponent,
-    canActivate: [AuthGuard]
-  },
-  {
-    path:'schedules/update-schedule/:game',
-    component: UpdateScheduleComponent,
-    canActivate: [AuthGuard]
-  },
-  {
-    path:'scoring/:game/match/:id',
-    component: ScoringComponent,
-    canActivate: [AuthGuard]
-  },
-  {
-    path:'gistAdd/:game/match/:id',
-    component: PerformanceGistComponent,
-  },
-  {
-    path:'perBallUpdate/:game/score/:id',
-    component: PerballupdateComponent,
-  },
-  {
-    path:'sessionsummary',
-    component: SessionsummaryComponent,
-    canActivate: [AuthGuard]
-  },
-  {
-    path:'search-all',
-    component: SearchbarsComponent,
-  },
-  {
-    path:'my-notifications',
-    component: NotificationsComponent,
-  },
-  {
-    path:'cricket-search',
-    component: TaskworkComponent,
-  },
-  {
-    path:'motm/:id',
-    component: MotmComponent,
-  },
-  {
-    path:'commonInstructions',
-    component: InstructionsallComponent
-  },
-  {
-    path:'score-board/:game/match/:id',
-    component: ScoreboardComponent,
-  },
-  {
-    path:'rules',
-    component: GameRulesComponent,
-    canActivate: [AuthGuard]
-  },
-  {
-    path:'mod-rules',
-    component: GameRulesModComponent,
-    canActivate: [AuthGuard]
-  },
-  {
-    path: 'teams',
-    component: TeamComponent
-  },
-  {
-    path: 'my-team',
-    component: AddteamComponent,
-    canActivate: [AuthGuard]
-  },
-  {
-    path: 'teams/edit/:teamid',
-    component: EditTeamComponent,
-    canActivate: [AuthGuard]
-  },
-  {
-    path: 'teams/team-player/:teamid',
-    component: PlayerComponent,
-    canActivate: [AuthGuard]
-  },
-  {
-    path: 'approve-teams/team-player/:teamid',
-    component: PlayerComponent,
-    canActivate: [AuthGuard]
-  },
-  {
-    path: 'enroll-team',
-    component: EnrollTeamComponent,
-    canActivate: [AuthGuard]
-  },
-
-  
+  { path: '', component: DashboardComponent },
+  { path: 'dashboard', component: DashboardComponent },
+  { path: 'login', component: LoginComponent },
+  { path: 'register', component: RegisterComponent },
+  { path: 'userlist', component: UserlistComponent, canActivate: [requireLogin('Admin')] },
+  { path: 'userlist/edit/:registration_no', component: EditUserComponent, canActivate: [requireLogin('Admin')] },
+  { path: 'session', component: SessionsComponent },
+  { path: 'addsession', component: AddsessionComponent, canActivate: [requireLogin('Admin')] },
+  { path: 'addsport', component: AddsportComponent, canActivate: [requireLogin('Admin')] },
+  { path: 'appgames', component: GamesComponent, canActivate: [requireLogin('Admin')] },
+  { path: 'offergames', component: OffergamesComponent, canActivate: [requireLogin('Admin')] },
+  { path: 'sessionsummary', component: SessionsummaryComponent, canActivate: [requireLogin('Admin')] },
+  { path: 'rules', component: GameRulesComponent, canActivate: [requireLogin('Admin')] },
+  { path: 'allsports', component: SportsComponent },
+  { path: 'allsports/schedules/:game', component: SchedulesComponent },
+  { path: 'schedules/:game', component: SchedulesComponent },
+  { path: 'schedules/create-schedule/:game', component: CreateScheduleComponent, canActivate: [requireLogin('Mod')] },
+  { path: 'schedules/update-schedule/:game', component: UpdateScheduleComponent, canActivate: [requireLogin('Mod')] },
+  { path: 'scoring/:game/match/:id', component: ScoringComponent, canActivate: [requireLogin('Mod')] },
+  { path: 'gistAdd/:game/match/:id', component: PerformanceGistComponent, canActivate: [requireLogin('Mod')] },
+  { path: 'mod-rules', component: GameRulesModComponent, canActivate: [requireLogin('Mod')] },
+  { path: 'teams', component: TeamComponent, canActivate: [requireLogin('Mod')] },
+  { path: 'teams/edit/:teamid', component: EditTeamComponent, canActivate: [requireLogin('Mod')] },
+  { path: 'teams/team-player/:teamid', component: PlayerComponent, canActivate: [requireLogin()] },
+  { path: 'approve-teams/team-player/:teamid', component: PlayerComponent, canActivate: [requireLogin()] },
+  { path: 'my-team', component: AddteamComponent, canActivate: [requireLogin('User', 'Captain')] },
+  { path: 'enroll-team', component: EnrollTeamComponent, canActivate: [requireLogin('User', 'Captain')] },
+  { path: 'my-notifications', component: NotificationsComponent, canActivate: [requireLogin()] },
+  { path: 'search-all', component: SearchbarsComponent, canActivate: [requireLogin()] },
+  { path: 'score-board/:game/match/:id', component: ScoreboardComponent },
+  { path: 'perBallUpdate/:game/score/:id', component: PerballupdateComponent },
+  { path: 'motm/:id', component: MotmComponent },
+  { path: 'cricket-search', component: TaskworkComponent },
+  { path: 'commonInstructions', component: InstructionsallComponent },
+  { path: '**', redirectTo: '' },
 ];
 
 @NgModule({
   imports: [RouterModule.forRoot(routes)],
-  exports: [RouterModule]
+  exports: [RouterModule],
 })
-export class AppRoutingModule { }
+export class AppRoutingModule {}

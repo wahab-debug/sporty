@@ -1,8 +1,8 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
-import { Router } from '@angular/router';
+import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 import { ToastrService } from 'ngx-toastr';
 import { ScheduleService } from '../../../service/schedule.service';
 import { TeamService } from '../../../service/team.service';
+import { errorText } from '../../../shared/helpers';
 
 @Component({
   selector: 'app-update-schedule',
@@ -11,74 +11,65 @@ import { TeamService } from '../../../service/team.service';
   changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
-export class UpdateScheduleComponent {
+export class UpdateScheduleComponent implements OnInit {
+  teamList: any[] = [];
+  matches: any[] = [];
+  loading = true;
+  saving = false;
+  error = '';
+
   constructor(
-    private service: TeamService,
+    private teamService: TeamService,
     private toastr: ToastrService,
-    private redirect: Router,
     private scheduleService: ScheduleService,
   ) {}
+
   ngOnInit(): void {
-    this.loadAvailableTeams();
-    this.generateMatches();
+    this.loadMatches();
+    this.teamService.AllTeamsByEM().subscribe({
+      next: (teams) => (this.teamList = (teams as any[]).filter((team) => team.status === 1)),
+      error: (err) => this.toastr.warning(errorText(err, 'The teams could not be loaded.')),
+    });
   }
 
-  teamList: [] = [];
-  matches: any[] = [];
-
-  // Method to generate matches based on total number of teams
-  generateMatches() {
-    const reg = sessionStorage.getItem('registration_no');
-    this.scheduleService.AllScheduledFixtures(reg).subscribe({
-      next: (res) => {
-        //-------------------this will only show schedules with null values------------
-
-        // Check if res is already an array (if not, convert or handle differently)
-        const fixtures = Array.isArray(res) ? res : []; // Default to empty array if not an array
-
-        // Filter out fixtures where either team1_id or team2_id is null
-        const validMatches = fixtures.filter(
-          (fixture: any) =>
-            fixture.team1_id == null && fixture.team2_id == null,
-        );
-
-        // Assign only valid matches (where both team1_id and team2_id are not null)
-        this.matches = validMatches;
-
-        //----------------------------this will show all schedules with teams as well-------
-        // this.matches = res as any;  // Assign fetched matches to this.matches
-        // const numberOfMatches = this.matches.length;  // Get the number of fetched matches
-        // for (let i = 0; i < numberOfMatches; i++) {
-        //  if (this.matches[i].team1_id === null || this.matches[i].team2_id === null) {
-        //     console.log('Fixture with missing team:', this.matches[i]);  // Log the fixture where either team1_id or team2_id is null
-        // }
-        // }
+  /** Matches that have not started and still miss a team. */
+  private loadMatches() {
+    this.scheduleService.AllScheduledFixtures().subscribe({
+      next: (fixtures) => {
+        this.loading = false;
+        this.matches = fixtures.filter((f) => f.winner_id == null && (!f.team1_id || !f.team2_id));
       },
       error: (err) => {
-        this.toastr.error(err.message); // Show error message if API call fails
+        this.loading = false;
+        this.error = errorText(err, 'The matches could not be loaded.');
       },
     });
   }
-  //fill dropdown values for teams to make schedule
-  loadAvailableTeams() {
-    const reg = sessionStorage.getItem('registration_no');
-    this.service.AllTeamsByEM(reg).subscribe({
-      next: (res) => {
-        this.teamList = res as any;
-      },
-      error: (err) => {
-        this.toastr.warning(err);
-      },
-    });
+
+  fillNextRound() {
+    this.send(this.scheduleService.fillNextRound());
   }
-  getValues() {
-    this.scheduleService.UpdateFixture(this.matches).subscribe({
-      next: (res) => {
-        this.toastr.success('created');
-        this.redirect.navigate(['']);
+
+  save() {
+    const complete = this.matches.filter((match) => match.team1_id && match.team2_id);
+    if (complete.length === 0) {
+      this.toastr.warning('Select both teams of at least one match.');
+      return;
+    }
+    this.send(this.scheduleService.UpdateFixture(complete));
+  }
+
+  private send(request: ReturnType<ScheduleService['UpdateFixture']>) {
+    this.saving = true;
+    request.subscribe({
+      next: () => {
+        this.saving = false;
+        this.toastr.success('Schedule updated');
+        this.loadMatches();
       },
       error: (err) => {
-        this.toastr.error(err.message);
+        this.saving = false;
+        this.toastr.error(errorText(err, 'The schedule could not be updated.'));
       },
     });
   }

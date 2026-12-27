@@ -1,6 +1,15 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { SessionperformanceService } from '../../service/sessionperformance.service';
+import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 import { EventService } from '../../service/event.service';
+import { SessionperformanceService } from '../../service/sessionperformance.service';
+import { errorText } from '../../shared/helpers';
+
+interface SessionSummary {
+  finalList: any[];
+  topScorer: any[];
+  bestPlaye: any[];
+  wicketTaker: any[];
+  goalScoere: any[];
+}
 
 @Component({
   selector: 'app-sessionsummary',
@@ -10,10 +19,10 @@ import { EventService } from '../../service/event.service';
   standalone: false,
 })
 export class SessionsummaryComponent implements OnInit {
-  sessionSummary: SessionSummary | null = null; // Use the interface here
-  errorMessage: string = '';
-  selectedSession: number = 3; // Default session
-  sessionList;
+  sessionSummary: SessionSummary | null = null;
+  errorMessage = '';
+  selectedSession: number | null = null;
+  sessionList: any[] = [];
 
   constructor(
     private sessionPerformance: SessionperformanceService,
@@ -21,41 +30,25 @@ export class SessionsummaryComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    this.letbet();
-    this.getSessionSummary(this.selectedSession);
-  }
-  letbet() {
-    this.eventService.getAllSession().subscribe((res) => {
-      this.sessionList = res;
+    this.eventService.getAllSession().subscribe({
+      next: (res) => {
+        this.sessionList = res as any[];
+        if (this.sessionList.length === 0) {
+          this.errorMessage = 'There is no session yet.';
+          return;
+        }
+        this.selectedSession = this.sessionList[0].id; // the newest session comes first
+        this.loadSummary();
+      },
+      error: (err) => (this.errorMessage = errorText(err, 'The sessions could not be loaded.')),
     });
   }
 
-  getSessionSummary(sessionId: number) {
-    this.sessionPerformance.sessionGistforAdmin(sessionId).subscribe({
-      next: (data: SessionSummary) => {
-        // Normalize the data
-        this.sessionSummary = {
-          finalList: Array.isArray(data.finalList) ? data.finalList : [],
-          topScorer: typeof data.topScorer === 'string' ? [] : data.topScorer,
-          bestPlaye: typeof data.bestPlaye === 'string' ? [] : data.bestPlaye,
-          wicketTaker:
-            typeof data.wicketTaker === 'string' ? [] : data.wicketTaker,
-          goalScoere: Array.isArray(data.goalScoere) ? data.goalScoere : [],
-        };
-      },
-      error: (err) => {
-        this.errorMessage =
-          'Error fetching session summary: ' +
-          (err.error?.Message || err.message);
-        this.sessionSummary = null;
-      },
+  loadSummary() {
+    this.errorMessage = '';
+    this.sessionPerformance.sessionGistforAdmin(this.selectedSession!).subscribe({
+      next: (data) => (this.sessionSummary = data as SessionSummary),
+      error: (err) => (this.errorMessage = errorText(err, 'The session summary could not be loaded.')),
     });
   }
-}
-interface SessionSummary {
-  finalList: any[]; // Replace 'any' with a more specific type if possible
-  topScorer: any[] | string; // Can be an array or a string
-  bestPlaye: any[] | string; // Can be an array or a string
-  wicketTaker: any[] | string; // Can be an array or a string
-  goalScoere: any[]; // Replace 'any' with a more specific type if possible
 }

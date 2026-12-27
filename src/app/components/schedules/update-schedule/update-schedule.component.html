@@ -1,76 +1,46 @@
 <div class="container mt-3">
-  <!-- Generate Cards Based on Number of Matches -->
-  <div class="row">
-    @for (match of matches; track match; let i = $index) {
-      <div class="col-12 col-sm-6 col-md-4 col-lg-3 mb-3">
-        <div class="card p-2 shadow-sm">
-          <div class="card-body p-2">
-            <h5 class="card-title fs-6">Match {{ i + 1 }}</h5>
-            <!-- Team Names (Side by side) -->
-            <div class="d-flex justify-content-between mb-2">
-              <div class="w-48">
-                <label for="team1{{ i }}" class="fs-7">Team 1</label>
-                <select
-                  class="form-control form-control-sm"
-                  id="team1{{ i }}"
-                  [(ngModel)]="match.team1_id"
-                >
-                  <option value="">Select</option>
-                  @for (team of teamList; track team) {
-                    <option [value]="team.teamid">{{ team.Tname }}</option>
-                  }
-                </select>
-              </div>
-              <div class="w-48">
-                <label for="team2{{ i }}" class="fs-7">Team 2</label>
-                <select
-                  class="form-control form-control-sm"
-                  id="team2{{ i }}"
-                  [(ngModel)]="match.team2_id"
-                >
-                  <option value="">Select</option>
-                  @for (team of teamList; track team) {
-                    <option [value]="team.teamid">{{ team.Tname }}</option>
-                  }
-                </select>
-              </div>
-            </div>
-            <!-- Match Type -->
-            <div class="mb-2">
-              <label class="fs-7">Match Type:</label>
-              <p class="fw-bold" style="font-size: 0.9rem">
-                {{ match.match_type }}
-              </p>
-            </div>
-            <!-- Date and Time Picker -->
-            <div class="mb-2">
-              <label class="fs-7">Date & Time</label>
-              <input
-                readonly
-                type="datetime-local"
-                class="form-control form-control-sm"
-                [(ngModel)]="match.matchDate"
-              />
-            </div>
-            <!-- Venue Input -->
-            <div class="mb-2">
-              <label class="fs-7">Venue</label>
-              <input
-                readonly
-                type="text"
-                class="form-control form-control-sm"
-                [(ngModel)]="match.venue"
-                placeholder="Enter Venue"
-              />
+  <h2 class="mb-3">Update Schedule</h2>
+  @if (error) {
+    <div class="alert alert-warning">{{ error }}</div>
+  } @else if (loading) {
+    <p>Loading...</p>
+  } @else if (matches.length === 0) {
+    <div class="alert alert-info">Every scheduled match has both teams.</div>
+  } @else {
+    <p class="text-muted">
+      Put the winners of the last finished round in the next one, or choose the teams yourself.
+    </p>
+    <button type="button" class="btn btn-success mb-4" [disabled]="saving" (click)="fillNextRound()">
+      Fill next round with winners
+    </button>
+    <div class="row text-start">
+      @for (match of matches; track match.id; let i = $index) {
+        <div class="col-12 col-sm-6 col-md-4 col-lg-3 mb-3">
+          <div class="card shadow-sm">
+            <div class="card-body p-2">
+              <h5 class="card-title fs-6">{{ match.match_type }}</h5>
+              <p class="text-muted small mb-2">{{ match.matchDate | date: "medium" }}<br />{{ match.venue }}</p>
+              <label [for]="'team1' + i" class="form-label mb-1">Team 1</label>
+              <select class="form-select form-select-sm mb-2" [id]="'team1' + i" [(ngModel)]="match.team1_id">
+                <option [ngValue]="null">Yet to decide</option>
+                @for (team of teamList; track team.teamid) {
+                  <option [ngValue]="team.teamid" [disabled]="team.teamid === match.team2_id">{{ team.Tname }}</option>
+                }
+              </select>
+              <label [for]="'team2' + i" class="form-label mb-1">Team 2</label>
+              <select class="form-select form-select-sm" [id]="'team2' + i" [(ngModel)]="match.team2_id">
+                <option [ngValue]="null">Yet to decide</option>
+                @for (team of teamList; track team.teamid) {
+                  <option [ngValue]="team.teamid" [disabled]="team.teamid === match.team1_id">{{ team.Tname }}</option>
+                }
+              </select>
             </div>
           </div>
         </div>
-      </div>
-    }
-  </div>
-
-  <!-- Save Button -->
-  <div class="text-end mt-3">
-    <button class="btn btn-primary" (click)="getValues()">Save</button>
-  </div>
+      }
+    </div>
+    <div class="text-end mt-3">
+      <button type="button" class="btn btn-primary" [disabled]="saving" (click)="save()">Save</button>
+    </div>
+  }
 </div>

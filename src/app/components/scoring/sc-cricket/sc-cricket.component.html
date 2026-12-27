@@ -1,381 +1,208 @@
 <div class="container mt-4">
-  <!-- Scoring Screen Section -->
   <div class="row mb-4">
     <div class="col-md-8 offset-md-2">
-      <form
-        (ngSubmit)="submitScore()"
-        class="p-4 border rounded shadow-sm bg-light"
-      >
-        <!-- Select Batting Team -->
-        <div class="form-group mb-3">
-          <label class="form-label">Select Batting Team</label>
-          <div class="d-flex justify-content-center">
-            <div class="form-check mx-3">
+      @if (current) {
+        <form (ngSubmit)="submitScore()" class="p-4 border rounded shadow-sm bg-light text-start">
+          <!-- Batting team -->
+          <p class="form-label text-center">Batting Team</p>
+          <div class="d-flex justify-content-center mb-3">
+            @for (team of teams; track team.teamid; let i = $index) {
+              <div class="form-check mx-3">
+                <input
+                  type="radio"
+                  class="form-check-input"
+                  name="battingTeam"
+                  [id]="'battingTeam' + i"
+                  [value]="i"
+                  [ngModel]="batting"
+                  [disabled]="saving"
+                  (ngModelChange)="selectTeam($event)"
+                />
+                <label class="form-check-label" [for]="'battingTeam' + i">{{ team.Tname }}</label>
+              </div>
+            }
+          </div>
+
+          <!-- Score so far -->
+          <div class="alert alert-info text-center">
+            <strong>{{ teams[batting].Tname }}: {{ current.runs }}/{{ current.wickets }}</strong>
+            ({{ current.overs }} overs) &ndash; next ball: over {{ current.over + 1 }}, ball {{ current.ball }}
+          </div>
+          <div class="mb-3 row align-items-center">
+            <label class="col-auto form-label mb-0" for="oversPerInnings">Overs per innings</label>
+            <div class="col-auto">
               <input
-                type="radio"
-                id="team1"
-                name="battingTeam"
-                [(ngModel)]="selectedTeam"
-                [value]="matchDetails.team1"
-                class="form-check-input"
+                type="number"
+                class="form-control"
+                id="oversPerInnings"
+                name="oversPerInnings"
+                [(ngModel)]="oversPerInnings"
+                min="1"
+                max="50"
               />
-              <label for="team1" class="form-check-label">{{
-                matchDetails.team1
-              }}</label>
-            </div>
-            <span class="vs-label mx-2 align-self-center">vs</span>
-            <div class="form-check mx-3">
-              <input
-                type="radio"
-                id="team2"
-                name="battingTeam"
-                [(ngModel)]="selectedTeam"
-                [value]="matchDetails.team2"
-                class="form-check-input"
-              />
-              <label for="team2" class="form-check-label">{{
-                matchDetails.team2
-              }}</label>
             </div>
           </div>
-        </div>
 
-        <!-- Player Selection (Striker and Non-Striker in one row) -->
-        <div class="row mb-3">
-          <div class="col-md-6">
-            <div class="form-group">
+          @if (inningsFinished) {
+            <div class="alert alert-warning text-center">
+              {{ inningsFinished }} Select the other team or end the match.
+            </div>
+          }
+
+          <!-- Batsmen -->
+          <div class="row mb-3">
+            <div class="col-md-6">
               <label for="striker" class="form-label">Striker</label>
               <select
                 class="form-select"
                 id="striker"
-                [(ngModel)]="striker"
                 name="striker"
+                [(ngModel)]="striker"
+                (ngModelChange)="onWicketChange()"
               >
-                @for (player of getTeamPlayers(selectedTeam); track player) {
-                  <option [value]="player.playerId">
-                    {{ player.playerName }}
-                  </option>
+                <option [ngValue]="null">Select</option>
+                @for (player of batsmen; track player.playerId) {
+                  <option [ngValue]="player.playerId">{{ player.playerName }}</option>
                 }
               </select>
             </div>
-          </div>
-          <div class="col-md-6">
-            <div class="form-group">
+            <div class="col-md-6">
               <label for="nonStriker" class="form-label">Non-Striker</label>
               <select
                 class="form-select"
                 id="nonStriker"
-                [(ngModel)]="nonStriker"
                 name="nonStriker"
+                [(ngModel)]="nonStriker"
+                (ngModelChange)="onWicketChange()"
               >
-                @for (player of getTeamPlayers(selectedTeam); track player) {
-                  <option [value]="player.playerId">
-                    {{ player.playerName }}
-                  </option>
+                <option [ngValue]="null">Select</option>
+                @for (player of batsmen; track player.playerId) {
+                  <option [ngValue]="player.playerId">{{ player.playerName }}</option>
                 }
               </select>
             </div>
           </div>
-        </div>
 
-        <!-- Ball and Over Input -->
-        <div class="row mb-3">
-          <div class="col-md-6">
-            <label for="over" class="form-label">Over Number</label>
-            <input
-              type="number"
-              class="form-control"
-              id="over"
-              [(ngModel)]="over"
-              name="over"
-              min="1"
-              max="6"
-              placeholder="Enter over number"
-            />
-          </div>
-          <div class="col-md-6">
-            <label for="ball" class="form-label">Ball Number</label>
-            <input
-              type="number"
-              class="form-control"
-              id="ball"
-              [(ngModel)]="ball"
-              name="ball"
-              min="1"
-              max="6"
-              placeholder="Enter ball number"
-            />
-          </div>
-        </div>
-
-        <!-- Player Selection (Bowler and Fielder in one row) -->
-        <div class="row mb-3">
-          <div class="col-md-6">
-            <div class="form-group">
-              <label for="bowler" class="form-label">Bowler</label>
-              <select
-                class="form-select"
-                id="bowler"
-                [(ngModel)]="bowler"
-                name="bowler"
-              >
-                @for (
-                  player of getNonSelectedTeamPlayers(selectedTeam);
-                  track player
-                ) {
-                  <option [value]="player.playerId">
-                    {{ player.playerName }}
-                  </option>
-                }
-              </select>
-            </div>
-          </div>
-          <div class="col-md-6">
-            <div class="form-group">
-              <label for="fielder" class="form-label">Fielder</label>
-              @if (
-                isOut &&
-                (selectedOut === "Caught" ||
-                  selectedOut === "Stumped" ||
-                  selectedOut === "Run Out")
-              ) {
-                <select
-                  class="form-select"
-                  id="fielder"
-                  [(ngModel)]="fielder"
-                  name="fielder"
-                >
-                  @for (
-                    player of getNonSelectedTeamPlayers(selectedTeam);
-                    track player
-                  ) {
-                    <option [value]="player.playerId">
-                      {{ player.playerName }}
-                    </option>
-                  }
-                </select>
-              }
-            </div>
-          </div>
-        </div>
-
-        <!-- Runs Scored -->
-        <div class="form-group mb-3">
-          <label class="form-label">Runs Scored</label>
-          <div class="d-flex justify-content-between">
-            <div class="form-check">
-              <input
-                type="radio"
-                class="form-check-input"
-                id="runs0"
-                name="runs"
-                [(ngModel)]="runsScored"
-                value="0"
-              />
-              <label class="form-check-label" for="runs0">0</label>
-            </div>
-            <div class="form-check">
-              <input
-                type="radio"
-                class="form-check-input"
-                id="runs1"
-                name="runs"
-                [(ngModel)]="runsScored"
-                value="1"
-              />
-              <label class="form-check-label" for="runs1">1</label>
-            </div>
-            <div class="form-check">
-              <input
-                type="radio"
-                class="form-check-input"
-                id="runs2"
-                name="runs"
-                [(ngModel)]="runsScored"
-                value="2"
-              />
-              <label class="form-check-label" for="runs2">2</label>
-            </div>
-            <div class="form-check">
-              <input
-                type="radio"
-                class="form-check-input"
-                id="runs3"
-                name="runs"
-                [(ngModel)]="runsScored"
-                value="3"
-              />
-              <label class="form-check-label" for="runs3">3</label>
-            </div>
-            <div class="form-check">
-              <input
-                type="radio"
-                class="form-check-input"
-                id="runs4"
-                name="runs"
-                [(ngModel)]="runsScored"
-                value="4"
-              />
-              <label class="form-check-label" for="runs4">4</label>
-            </div>
-            <div class="form-check">
-              <input
-                type="radio"
-                class="form-check-input"
-                id="runs5"
-                name="runs"
-                [(ngModel)]="runsScored"
-                value="5"
-              />
-              <label class="form-check-label" for="runs5">5</label>
-            </div>
-            <div class="form-check">
-              <input
-                type="radio"
-                class="form-check-input"
-                id="runs6"
-                name="runs"
-                [(ngModel)]="runsScored"
-                value="6"
-              />
-              <label class="form-check-label" for="runs6">6</label>
-            </div>
-            <div class="form-check">
-              <input
-                type="radio"
-                class="form-check-input"
-                id="runs7"
-                name="runs"
-                [(ngModel)]="runsScored"
-                value="7"
-              />
-              <label class="form-check-label" for="runs7">7</label>
-            </div>
-          </div>
-        </div>
-
-        <!-- Dismissal (Out) -->
-        <div class="form-group mb-4">
-          <div class="d-flex align-items-center">
-            <input
-              type="checkbox"
-              [(ngModel)]="isOut"
-              name="isOut"
-              class="me-2"
-              (ngModelChange)="onOutChange()"
-            />
-            <label class="form-label">Out?</label>
-            @if (isOut) {
-              <div class="ms-3">
-                <label for="outScenario" class="form-label"
-                  >Choose Out Scenario</label
-                >
-                <select
-                  class="form-select d-inline-block w-auto"
-                  id="outScenario"
-                  [(ngModel)]="selectedOut"
-                  name="outScenario"
-                >
-                  @for (out of outScenarios; track out) {
-                    <option [value]="out">{{ out }}</option>
-                  }
-                </select>
-              </div>
-            }
-          </div>
-        </div>
-
-        <!-- Dismissed Player Dropdown -->
-        @if (isOut) {
-          <div class="form-group mb-3">
-            <label for="dismissedPlayer" class="form-label"
-              >Dismissed Player</label
-            >
-            <select
-              class="form-select"
-              id="dismissedPlayer"
-              [(ngModel)]="dismissedPlayer"
-              name="dismissedPlayer"
-            >
-              @for (player of [striker, nonStriker]; track player) {
-                <option [value]="player">{{ player }}</option>
+          <!-- Bowler -->
+          <div class="mb-3">
+            <label for="bowler" class="form-label">Bowler</label>
+            <select class="form-select" id="bowler" name="bowler" [(ngModel)]="bowler">
+              <option [ngValue]="null">Select</option>
+              @for (player of fielders; track player.playerId) {
+                <option [ngValue]="player.playerId" [disabled]="player.playerId === previousBowler">
+                  {{ player.playerName }}{{ player.playerId === previousBowler ? " (bowled the last over)" : "" }}
+                </option>
               }
             </select>
           </div>
-        }
 
-        <!-- Extras -->
-        <div class="form-group mb-3">
-          <div class="d-flex align-items-center">
-            <input
-              type="checkbox"
-              [(ngModel)]="extras"
-              name="extras"
-              class="me-2"
-              (ngModelChange)="onExtrasChange()"
-            />
-            <label class="form-label">Extras</label>
-            @if (extras) {
-              <div class="ms-3">
-                <label for="extraScenario" class="form-label"
-                  >Choose Extra Scenario</label
-                >
+          <!-- Runs and extras -->
+          <div class="mb-3">
+            <p class="form-label">
+              {{ extra === "Wide" ? "Runs taken besides the wide" : "Runs" }}
+            </p>
+            <div class="d-flex justify-content-between">
+              @for (option of runOptions; track option) {
+                <div class="form-check">
+                  <input
+                    type="radio"
+                    class="form-check-input"
+                    name="runs"
+                    [id]="'runs' + option"
+                    [value]="option"
+                    [(ngModel)]="runs"
+                  />
+                  <label class="form-check-label" [for]="'runs' + option">{{ option }}</label>
+                </div>
+              }
+            </div>
+          </div>
+          <div class="mb-3">
+            <label for="extra" class="form-label">Extra</label>
+            <select class="form-select" id="extra" name="extra" [(ngModel)]="extra" (ngModelChange)="onExtraChange()">
+              <option [ngValue]="null">None</option>
+              @for (type of extraTypes; track type) {
+                <option [ngValue]="type">{{ type }}</option>
+              }
+            </select>
+            @if (extra === "Wide" || extra === "No-Ball") {
+              <small class="text-muted">One run is added for the {{ extra | lowercase }}.</small>
+            }
+          </div>
+
+          <!-- Wicket -->
+          <div class="row mb-3">
+            <div class="col-md-4">
+              <label for="wicket" class="form-label">Wicket</label>
+              <select
+                class="form-select"
+                id="wicket"
+                name="wicket"
+                [(ngModel)]="wicket"
+                (ngModelChange)="onWicketChange()"
+              >
+                <option [ngValue]="null">Not out</option>
+                @for (type of wicketTypes; track type) {
+                  <option [ngValue]="type">{{ type }}</option>
+                }
+              </select>
+            </div>
+            @if (wicket) {
+              <div class="col-md-4">
+                <label for="dismissed" class="form-label">Who is out</label>
                 <select
-                  class="form-select d-inline-block w-auto"
-                  id="extraScenario"
-                  [(ngModel)]="selectedExtra"
-                  name="extraScenario"
+                  class="form-select"
+                  id="dismissed"
+                  name="dismissed"
+                  [(ngModel)]="dismissed"
+                  [disabled]="wicket !== 'Run Out'"
                 >
-                  @for (extra of extraScenarios; track extra) {
-                    <option [value]="extra">{{ extra }}</option>
+                  <option [ngValue]="striker">{{ playerName(striker) }}</option>
+                  <option [ngValue]="nonStriker">{{ playerName(nonStriker) }}</option>
+                </select>
+              </div>
+            }
+            @if (needsFielder(wicket)) {
+              <div class="col-md-4">
+                <label for="fielder" class="form-label">Fielder</label>
+                <select class="form-select" id="fielder" name="fielder" [(ngModel)]="fielder">
+                  <option [ngValue]="null">Not recorded</option>
+                  @for (player of fielders; track player.playerId) {
+                    <option [ngValue]="player.playerId">{{ player.playerName }}</option>
                   }
                 </select>
               </div>
             }
           </div>
-        </div>
 
-        <!-- Image Picker -->
-        <div class="form-group mb-4">
-          <label for="imagePicker" class="form-label"
-            >Pick an Image (Optional)</label
-          >
-          <div class="d-flex align-items-center">
+          <!-- Picture -->
+          <div class="mb-4">
+            <label for="imagePicker" class="form-label">Picture (optional)</label>
             <input
+              #imagePicker
               type="file"
-              class="form-control form-control-sm"
+              class="form-control"
               id="imagePicker"
-              (change)="onImageSelected($event)"
-              accept="image/*"
-              style="max-width: 150px"
+              accept="image/jpeg,image/png,image/gif,image/webp"
+              (change)="onImage(imagePicker)"
             />
-            @if (selectedImage) {
-              <div class="ms-3">
-                <img
-                  [src]="selectedImage"
-                  alt="Selected Image"
-                  class="img-thumbnail"
-                  width="80"
-                />
-              </div>
+            @if (image) {
+              <img [src]="image" alt="Selected picture" class="img-thumbnail mt-2" width="80" />
             }
           </div>
-        </div>
 
-        <!-- Submit Button -->
-        <div class="text-center">
-          <button type="submit" class="btn btn-success px-4 py-2">
-            Submit Score
-          </button>
-          <button
-            type="button"
-            class="btn btn-danger px-4 py-2 m-1"
-            (click)="endMatch()"
-          >
-            End Match
-          </button>
+          <div class="text-center">
+            <button type="submit" class="btn btn-success btn-lg" [disabled]="saving || !!inningsFinished">
+              {{ saving ? "Saving..." : "Submit Ball" }}
+            </button>
+          </div>
+        </form>
+        <div class="mt-4 text-center">
+          <app-end-match [teams]="teams" [end]="end" (ended)="chooseManOfTheMatch()" />
         </div>
-      </form>
+      } @else {
+        <p>Loading the score...</p>
+      }
     </div>
   </div>
 </div>

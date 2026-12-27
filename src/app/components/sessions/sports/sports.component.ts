@@ -1,6 +1,7 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { EventService } from '../../../service/event.service';
+import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 import { ToastrService } from 'ngx-toastr';
+import { EventService } from '../../../service/event.service';
+import { errorText } from '../../../shared/helpers';
 
 @Component({
   selector: 'app-sports',
@@ -11,31 +12,43 @@ import { ToastrService } from 'ngx-toastr';
 })
 export class SportsComponent implements OnInit {
   eventlist: any[] = [];
-  sessionList;
-  sessionName: any;
-  selectedYear: number; // Default year selection
+  sessionList: any[] = [];
+  selectedSession: number | null = null;
+  loading = true;
 
   constructor(
     private service: EventService,
     private toastr: ToastrService,
   ) {}
+
   ngOnInit(): void {
-    this.onRequest();
+    this.service.getAllSession().subscribe({
+      next: (res) => {
+        this.sessionList = res as any[];
+        // The newest session comes first and is the current one.
+        this.selectedSession = this.sessionList[0]?.id ?? null;
+        this.loadGames();
+      },
+      error: (err) => this.showError(err),
+    });
   }
 
-  onRequest() {
-    this.service.getAllSession().subscribe((res) => {
-      this.sessionList = res;
-    });
-    this.service.getSportBySession().subscribe((res) => {
-      this.eventlist = res as any;
-      this.sessionName = this.eventlist.map((s) => s.name)[0];
+  loadGames() {
+    if (!this.selectedSession) {
+      this.loading = false;
+      return;
+    }
+    this.service.gamesBySessionID(this.selectedSession).subscribe({
+      next: (res) => {
+        this.loading = false;
+        this.eventlist = res as any[];
+      },
+      error: (err) => this.showError(err),
     });
   }
-  gamesBySessionID() {
-    this.service.gamesBySessionID(this.selectedYear).subscribe((res) => {
-      this.eventlist = res as any;
-      this.sessionName = this.eventlist.map((s) => s.name)[0];
-    });
+
+  private showError(err: any) {
+    this.loading = false;
+    this.toastr.error(errorText(err, 'The games could not be loaded.'));
   }
 }

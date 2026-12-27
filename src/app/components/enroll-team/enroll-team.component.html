@@ -1,171 +1,123 @@
-<!-- enroll-team.component.html -->
-<div class="container mt-5">
-  <h2 class="mb-4">Enter Team Details</h2>
+<ng-template #classFields>
+  <div class="col-md-4">
+    <label class="form-label" for="discipline">Discipline</label>
+    <select id="discipline" class="form-select" name="discipline" [(ngModel)]="team.discipline" (ngModelChange)="step === 'players' && loadPlayers()" required>
+      <option value="">Select</option>
+      @for (discipline of disciplines; track discipline) {
+        <option [value]="discipline">{{ discipline }}</option>
+      }
+    </select>
+  </div>
+  <div class="col-md-4">
+    <label class="form-label" for="semester">Semester</label>
+    <select id="semester" class="form-select" name="semester" [(ngModel)]="team.semester" (ngModelChange)="step === 'players' && loadPlayers()" required>
+      <option value="">Select</option>
+      @for (semester of semesters; track semester) {
+        <option [value]="semester">{{ semester }}</option>
+      }
+    </select>
+  </div>
+  <div class="col-md-4">
+    <label class="form-label" for="section">Section</label>
+    <select id="section" class="form-select" name="section" [(ngModel)]="team.section" (ngModelChange)="step === 'players' && loadPlayers()" required>
+      <option value="">Select</option>
+      @for (section of sections; track section) {
+        <option [value]="section">{{ section }}</option>
+      }
+    </select>
+  </div>
+</ng-template>
 
-  <!-- Team Details Form -->
-  @if (showTeamForm) {
-    <form
-      #teamForm="ngForm"
-      (ngSubmit)="onSubmit(teamForm)"
-      enctype="multipart/form-data"
-    >
-      <!-- Team Name -->
-      <div class="form-group mb-3">
-        <label for="teamName">Team Name:</label>
-        <input
-          type="text"
-          class="form-control"
-          id="teamName"
-          name="Tname"
-          [(ngModel)]="teamObj.Tname"
-          required
-          #teamName="ngModel"
-        />
-        @if (teamName.invalid && (teamName.dirty || teamName.touched)) {
-          <div class="text-danger">Team name is required</div>
-        }
+<div class="container mt-5 text-start">
+  @if (step === "team") {
+    <h2 class="mb-4 text-center">Enter Team Details</h2>
+    <form #teamForm="ngForm" (ngSubmit)="next()">
+      <div class="mb-3">
+        <label class="form-label" for="teamName">Team Name</label>
+        <input id="teamName" class="form-control" name="Tname" [(ngModel)]="team.Tname" maxlength="50" pattern=".*\S.*" required />
       </div>
-      <!-- Class Details -->
-      <div class="form-group mb-3 row">
-        <div class="col-md-4">
-          <label>Discipline:</label>
-          <select
-            class="form-control"
-            [(ngModel)]="teamObj.classDescipline"
-            name="classDescipline"
-            required
-          >
-            @for (descip of ["BCS", "BIT", "BSCS(AI)", "BSSE"]; track descip) {
-              <option [value]="descip">
-                {{ descip }}
-              </option>
-            }
-          </select>
-        </div>
-        <div class="col-md-4">
-          <label>Semester:</label>
-          <select
-            class="form-control"
-            [(ngModel)]="teamObj.className"
-            name="className"
-            required
-          >
-            @for (semester of [1, 2, 3, 4, 5, 6, 7, 8]; track semester) {
-              <option [value]="semester">
-                {{ semester }}
-              </option>
-            }
-          </select>
-        </div>
-        <div class="col-md-4">
-          <label>Section:</label>
-          <select
-            class="form-control"
-            [(ngModel)]="teamObj.classSection"
-            name="classSection"
-            required
-          >
-            @for (section of ["A", "B", "C", "D", "E", "F"]; track section) {
-              <option [value]="section">
-                {{ section }}
-              </option>
-            }
-          </select>
-        </div>
+      <div class="row mb-3">
+        <ng-container [ngTemplateOutlet]="classFields" />
       </div>
-      <!-- Sports Selection -->
       <div class="row">
-        <div class="col-md-6 mb-3">
-          <label>Sport:</label>
-          <select
-            class="form-control"
-            [(ngModel)]="teamObj.sport_id"
-            name="sport_id"
-            required
-            (change)="onSportChange()"
-            #sport="ngModel"
-          >
-            <option value="">Select Sport</option>
-            @for (sport of sports; track sport) {
-              <option [value]="sport.id">
-                {{ sport.game }}
-              </option>
+        <div class="col-md-4 mb-3">
+          <label class="form-label" for="sport">Sport</label>
+          <select id="sport" class="form-select" name="sport" [(ngModel)]="team.sport_id" (ngModelChange)="onSportChange()" required>
+            <option [ngValue]="null">Select Sport</option>
+            @for (sport of sports; track sport.id) {
+              <option [ngValue]="sport.id">{{ sport.game }}</option>
             }
           </select>
-          @if (sport.invalid && (sport.dirty || sport.touched)) {
-            <div class="text-danger">Sport selection is required</div>
-          }
         </div>
-        <div class="col-md-6 mb-3">
-          <label>Team Logo:</label>
-          <input
-            type="file"
-            class="form-control"
-            (change)="onFileSelected($event)"
-            accept="image/*"
-          />
-          <small class="text-muted">Max size 2MB (JPEG/PNG only)</small>
-          @if (teamObj.image_path) {
-            <img
-              [src]="teamObj.image_path"
-              alt="Team logo preview"
-              class="img-thumbnail mt-2"
-              style="max-width: 150px"
-            />
+        <div class="col-md-4 mb-3">
+          <label class="form-label" for="teamType">Players</label>
+          <select id="teamType" class="form-select" name="teamType" [(ngModel)]="team.teamType">
+            @for (type of teamTypes; track type.value) {
+              <option [value]="type.value">{{ type.label }}</option>
+            }
+          </select>
+        </div>
+        <div class="col-md-4 mb-3">
+          <label class="form-label" for="logo">Team Logo (optional)</label>
+          <input #logo id="logo" type="file" class="form-control" accept="image/jpeg,image/png,image/gif,image/webp" (change)="onLogo(logo)" />
+          <small class="text-muted">2 MB at most</small>
+          @if (team.image_path) {
+            <img [src]="team.image_path" alt="Team logo preview" class="img-thumbnail mt-2 d-block" style="max-width: 150px" />
           }
         </div>
       </div>
-      <button
-        type="submit"
-        class="btn btn-primary"
-        [disabled]="teamForm.invalid"
-      >
-        {{ isSinglePlayerSport ? "Submit" : "Next" }}
+      <button type="submit" class="btn btn-primary" [disabled]="teamForm.invalid || !classChosen || saving">
+        {{ team.teamType === "SingleUser" ? "Submit" : "Next" }}
       </button>
     </form>
-  }
-
-  <!-- Player Selection Form -->
-  @if (showPlayerList && !isSinglePlayerSport) {
-    <div class="container">
-      <h4 class="mb-3">Select Team Players</h4>
-      <form #playerForm="ngForm" (ngSubmit)="playerFormList()">
-        @if (requiredPlayers > 0) {
-          <div class="alert alert-info">
-            Select between {{ requiredPlayers }} player{{
-              requiredPlayers > 1 ? "s" : ""
-            }}
-          </div>
-        }
-        <div class="row">
-          @for (player of playersList; track player; let i = $index) {
-            <div class="col-md-3 mb-2">
-              <div class="form-check">
-                <input
-                  type="checkbox"
-                  class="form-check-input"
-                  [(ngModel)]="player.selected"
-                  [id]="'player' + i"
-                  name="player{{ i }}"
-                  [disabled]="
-                    selectedPlayersCount >= maxPlayers && !player.selected
-                  "
-                />
-                <label class="form-check-label" [for]="'player' + i">
-                  {{ player.name }} ({{ player.reg_no }})
-                </label>
-              </div>
-            </div>
-          }
+  } @else {
+    <h2 class="mb-4 text-center">Select Team Players</h2>
+    <form (ngSubmit)="complete()">
+      <div class="row mb-3">
+        <ng-container [ngTemplateOutlet]="classFields" />
+      </div>
+      <div class="row mb-3 align-items-end">
+        <div class="col-md-4">
+          <label class="form-label" for="teamType2">Players</label>
+          <select id="teamType2" class="form-select" name="teamType2" [(ngModel)]="team.teamType">
+            @for (type of teamTypes; track type.value) {
+              @if (type.value !== "SingleUser") {
+                <option [value]="type.value">{{ type.label }}</option>
+              }
+            }
+          </select>
         </div>
-        <button
-          type="submit"
-          class="btn btn-success"
-          [disabled]="!isPlayerSelectionValid()"
-        >
-          Complete Registration
-        </button>
-      </form>
-    </div>
+      </div>
+      <div class="alert alert-info">
+        You play in the team as its captain. Select
+        {{ size.min === size.max ? size.min : size.min + " to " + size.max }} more
+        {{ size.max === 1 ? "player" : "players" }} ({{ selected.size }} selected).
+        @if (selected.size) {
+          <div class="small">{{ selectedNames }}</div>
+        }
+      </div>
+      <div class="row">
+        @for (player of players; track player.reg_no) {
+          <div class="col-md-3 mb-2">
+            <div class="form-check">
+              <input
+                type="checkbox"
+                class="form-check-input"
+                [id]="player.reg_no"
+                [checked]="selected.has(player.reg_no)"
+                [disabled]="selected.size >= size.max && !selected.has(player.reg_no)"
+                (change)="toggle(player)"
+              />
+              <label class="form-check-label" [for]="player.reg_no">{{ player.name }} ({{ player.reg_no }})</label>
+            </div>
+          </div>
+        } @empty {
+          <p class="text-muted">No students found for this class.</p>
+        }
+      </div>
+      <button type="submit" class="btn btn-success" [disabled]="!isSelectionValid || saving">
+        {{ saving ? "Saving..." : "Complete Registration" }}
+      </button>
+    </form>
   }
 </div>

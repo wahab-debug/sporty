@@ -1,30 +1,30 @@
-<div class="container">
-    <div class="row centered-form">
-        <h3>Edit User</h3>
-        <div class="col-md-6">
-            <form #form="ngForm" (submit)="onSubmit()">
-                <div class="mb-3">
-                    <input type="hidden" name="teamid" readonly [(ngModel)]="teamDetail.teamid" class="form-control">
-                    <label>Team name</label>
-                    <input type="text" name="Tname" [(ngModel)]="teamDetail.Tname" class="form-control"> 
-                    <label>Class</label>
-                    <input type="text" name="className" [(ngModel)]="teamDetail.className" class="form-control">
-                    <label>Image Path</label>
-                    <input type="text" name="image_path" [(ngModel)]="teamDetail.image_path" class="form-control">
-                    <label>Managed By</label>
-                    <input type="text" name="managedby" readonly [(ngModel)]="teamDetail.captain_id" class="form-control">
-                    <input type="hidden" name="session_id" readonly [(ngModel)]="teamDetail.session_id" class="form-control"> 
-                    <input type="hidden" name="sport_id" readonly [(ngModel)]="teamDetail.sport_id" class="form-control">
-                    <label for="teamStatus">Team Status</label>
-                    <select name="teamStatus" [(ngModel)]="teamDetail.teamStatus" class="form-control">
-                    <option [value]="0">Inactive</option>
-                    <option [value]="1">Active</option>
-                    </select>
-                </div>
-                
-                
-                <button type="submit" class="btn btn-primary">Submit</button>
-            </form>
-        </div>
-    </div>
+<div class="container mt-5">
+  <h3>Edit Team</h3>
+  @if (team) {
+    <form #form="ngForm" (ngSubmit)="onSubmit()" class="col-md-6 mx-auto text-start">
+      <div class="mb-3">
+        <label class="form-label" for="Tname">Team name</label>
+        <input id="Tname" name="Tname" class="form-control" [(ngModel)]="team.Tname" maxlength="50" required />
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="className">Class</label>
+        <input id="className" name="className" class="form-control" [(ngModel)]="team.className" maxlength="20" />
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="logo">Logo</label>
+        <input #logo id="logo" type="file" class="form-control" accept="image/jpeg,image/png,image/gif,image/webp" (change)="onLogo(logo)" />
+        @if (team.image_path) {
+          <img [src]="team.image_path" alt="Team logo" class="img-thumbnail mt-2" style="max-width: 150px" />
+        }
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="teamStatus">Team Status</label>
+        <select id="teamStatus" name="teamStatus" class="form-select" [(ngModel)]="team.teamStatus">
+          <option [ngValue]="0">Waiting for approval</option>
+          <option [ngValue]="1">Approved</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary" [disabled]="form.invalid || saving">Save</button>
+    </form>
+  }
 </div>

@@ -2,38 +2,22 @@
   <!-- Header Section -->
   <div class="tb-header">
     <h2 class="tb-teams">
-      {{ matchDetails.Team1Name }} vs {{ matchDetails.Team2Name }}
+      {{ match.Team1Name }} vs {{ match.Team2Name }}
     </h2>
     <div class="tb-meta">
       <span class="tb-date">{{
-        matchDetails.matchDate | date: "mediumDate"
+        match.matchDate | date: "mediumDate"
       }}</span>
-      <span class="tb-venue">{{ matchDetails.venue }}</span>
+      <span class="tb-venue">{{ match.venue }}</span>
     </div>
   </div>
 
-  <!-- Turn Score Display -->
-  <!-- <div class="tb-scoreboard">
-  <div class="tb-team">
-    <div class="tb-team-name">{{ matchDetails.Team1Name }}</div>
-    <div class="tb-turns">{{ getTurnsWon(matchDetails.Team1Name) }}</div>
-    <small class="tb-label">Turns Won</small>
-  </div>
-
-  <div class="tb-vs">vs</div>
-
-  <div class="tb-team">
-    <div class="tb-team-name">{{ matchDetails.Team2Name }}</div>
-    <div class="tb-turns">{{ getTurnsWon(matchDetails.Team2Name) }}</div>
-    <small class="tb-label">Turns Won</small>
-  </div>
-</div> -->
 
   <!-- Winner Display -->
-  @if (matchDetails.winner_id) {
+  @if (winnerName) {
     <div class="tb-winner">
       <i class="bi bi-trophy-fill"></i>
-      <h3>{{ getWinnerName() }} Wins!</h3>
+      <h3>{{ winnerName }} Wins!</h3>
     </div>
   }
 
@@ -42,13 +26,11 @@
     <select
       class="form-control"
       [(ngModel)]="selectedEventType"
-      (change)="onEventTypeChange()"
     >
       <option value="">All Moves</option>
-      <option value="Strategic Move">Strategic Move</option>
-      <option value="Counterplay">Counterplay</option>
-      <option value="Special Action">Special Action</option>
-      <option value="Time Out">Time Out</option>
+      @for (type of eventTypes; track type) {
+        <option [value]="type">{{ type }}</option>
+      }
     </select>
   </div>
 
@@ -56,7 +38,7 @@
   <div class="tb-timeline">
     <h4>Gallery</h4>
     <div class="row">
-      @for (event of filteredMatchEvents; track event) {
+      @for (event of filteredEvents; track event) {
         <div class="col-md-6 mb-3">
           <div class="card tb-event">
             <div class="card-header tb-event-header d-flex align-items-center">
@@ -66,7 +48,6 @@
               ></div>
               <div class="tb-event-meta">
                 <span class="tb-event-type">{{ event.event_type }}</span>
-                <span class="tb-event-turn ms-2">{{ event.turn_number }}</span>
               </div>
             </div>
             <div class="card-body tb-event-body">
@@ -79,20 +60,20 @@
                     <i class="bi bi-person"></i> {{ event.player_name }}
                   </div>
                 }
-                @if (event.opponent_name) {
+                @if (event.secondary_player_name) {
                   <div class="tb-player">
-                    <i class="bi bi-person-x"></i> {{ event.opponent_name }}
+                    <i class="bi bi-person-x"></i> {{ event.secondary_player_name }}
                   </div>
                 }
               </div>
               @if (event.image_path) {
                 <div
                   class="tb-media mt-2 position-relative"
-                  (click)="openImageOverlay(event.image_path)"
+                  (click)="selectedImage = event.image_path"
                 >
                   <img
                     [src]="
-                      'https://localhost:44321/Resources' + event.image_path
+                      eventImage(event.image_path)
                     "
                     alt="Move visualization"
                     class="img-fluid rounded"
@@ -112,10 +93,10 @@
   </div>
 
   <!-- Image Overlay -->
-  @if (showOverlay) {
-    <div class="tb-overlay" (click)="closeOverlay()">
+  @if (selectedImage) {
+    <div class="tb-overlay" (click)="selectedImage = ''">
       <img
-        [src]="'https://localhost:44321/Resources' + selectedImage"
+        [src]="eventImage(selectedImage)"
         class="tb-overlay-img"
         alt="Full size image"
       />

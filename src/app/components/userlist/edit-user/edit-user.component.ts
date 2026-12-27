@@ -1,8 +1,8 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { AuthService } from '../../../service/auth.service';
-import { User } from '../../../model/user.model';
+import { errorText } from '../../../shared/helpers';
 
 @Component({
   selector: 'app-edit-user',
@@ -12,46 +12,35 @@ import { User } from '../../../model/user.model';
   standalone: false,
 })
 export class EditUserComponent implements OnInit {
+  userDetail = { id: 0, name: '', registration_no: '', role: '', password: '' };
+  saving = false;
+  private originalRegNo = ''; // the server finds the user by the number before the change
+
   constructor(
-    private router: ActivatedRoute,
+    private route: ActivatedRoute,
     private toastr: ToastrService,
     private service: AuthService,
-    private redirect: Router,
+    private router: Router,
   ) {}
+
   ngOnInit(): void {
-    this.loadForm();
+    this.originalRegNo = this.route.snapshot.paramMap.get('registration_no') ?? '';
+    this.service.getById(this.originalRegNo).subscribe({
+      next: (user) => (this.userDetail = { ...this.userDetail, ...user }),
+      error: (err) => this.toastr.error(errorText(err, 'The user could not be loaded.')),
+    });
   }
-  userDetail: User = {
-    id: 0,
-    name: '',
-    registration_no: '',
-    password: '',
-    role: '',
-  };
+
   onSubmit() {
-    this.service
-      .updateData(this.userDetail.registration_no, this.userDetail)
-      .subscribe({
-        next: (res) => {
-          this.toastr.success('updated successfully');
-          this.redirect.navigate(['userlist']);
-        },
-        error: (err) => {
-          this.toastr.warning('Error updating user');
-        },
-      });
-  }
-  loadForm() {
-    this.router.paramMap.subscribe({
-      next: (res) => {
-        const id = res.get('registration_no');
-        if (id) {
-          this.service.getById(id).subscribe({
-            next: (response) => {
-              this.userDetail = response as User;
-            },
-          });
-        }
+    this.saving = true;
+    this.service.updateData(this.originalRegNo, this.userDetail).subscribe({
+      next: () => {
+        this.toastr.success('User updated');
+        this.router.navigate(['/userlist']);
+      },
+      error: (err) => {
+        this.saving = false;
+        this.toastr.warning(errorText(err, 'The user could not be updated.'));
       },
     });
   }

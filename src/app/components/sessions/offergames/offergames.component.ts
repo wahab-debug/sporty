@@ -1,8 +1,14 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { EventService } from '../../../service/event.service';
-import { Router } from '@angular/router';
+import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 import { ToastrService } from 'ngx-toastr';
 import { AuthService } from '../../../service/auth.service';
+import { EventService } from '../../../service/event.service';
+import { errorText } from '../../../shared/helpers';
+
+const emptyOffer = () => ({
+  sports_id: null as number | null,
+  managed_by: null as number | null,
+  no_of_teams: null as number | null,
+});
 
 @Component({
   selector: 'app-offergames',
@@ -14,64 +20,38 @@ import { AuthService } from '../../../service/auth.service';
 export class OffergamesComponent implements OnInit {
   sports: any[] = [];
   managers: any[] = [];
-  selectedSportId: string | null = null;
-  selectedManagerId: string | null = null;
-  totalTeams: number = null;
-  sportObj: SessionSport;
+  offer = emptyOffer();
+  saving = false;
+
   constructor(
-    private router: Router,
     private toastr: ToastrService,
     private service: EventService,
     private user: AuthService,
-  ) {
-    this.sportObj = new SessionSport();
-  }
+  ) {}
 
   ngOnInit(): void {
-    this.getDropdownValues();
-  }
-  getDropdownValues() {
-    this.service.getAllSports().subscribe(
-      (res) => {
-        this.sports = res as any;
-      },
-      (err) => {
-        this.toastr.error('Failed to load sports : ' + err.message);
-      },
-    );
-    this.user.getAllUsers().subscribe(
-      (res) => {
-        this.managers = (res as any).filter((u) => u.role === 'Mod');
-      },
-      (err) => {
-        this.toastr.error('Failed to load managers : ' + err.message);
-      },
-    );
-  }
-  onSubmit(form: any) {
-    this.sportObj.sports_id = this.selectedSportId;
-    this.sportObj.managed_by = this.selectedManagerId;
-    this.sportObj.no_of_teams = this.totalTeams;
-
-    this.service.addSportinCurrentSession(this.sportObj).subscribe({
-      next: (res) => {
-        this.toastr.success('sucess');
-        location.reload();
-      },
-      error: (err) => {
-        this.toastr.warning(err.message);
-      },
+    this.service.getAllSports().subscribe({
+      next: (res) => (this.sports = res as any[]),
+      error: (err) => this.toastr.error(errorText(err, 'The sports could not be loaded.')),
+    });
+    this.user.getAllUsers().subscribe({
+      next: (res) => (this.managers = (res as any[]).filter((u) => u.role === 'Mod')),
+      error: (err) => this.toastr.error(errorText(err, 'The managers could not be loaded.')),
     });
   }
-}
 
-export class SessionSport {
-  sports_id: string;
-  managed_by: string;
-  no_of_teams: number;
-  constructor() {
-    this.sports_id = '';
-    this.managed_by = '';
-    this.no_of_teams = 0;
+  onSubmit() {
+    this.saving = true;
+    this.service.addSportinCurrentSession(this.offer).subscribe({
+      next: () => {
+        this.saving = false;
+        this.offer = emptyOffer();
+        this.toastr.success('The sport is now offered in the current session');
+      },
+      error: (err) => {
+        this.saving = false;
+        this.toastr.warning(errorText(err, 'The sport could not be offered.'));
+      },
+    });
   }
 }

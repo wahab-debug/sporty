@@ -1,0 +1,70 @@
+<div class="card shadow">
+  <div class="card-body text-start">
+    <form #eventForm="ngForm" (ngSubmit)="save(imageInput)">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label" for="eventType">Event Type</label>
+          <select id="eventType" class="form-select" name="eventType" [(ngModel)]="event.event_type" required>
+            <option value="">Select Event</option>
+            @for (type of eventTypes; track type) {
+              <option [value]="type">{{ type }}</option>
+            }
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="eventImage">Picture (optional)</label>
+          <input
+            #imageInput
+            id="eventImage"
+            type="file"
+            class="form-control"
+            accept="image/jpeg,image/png,image/gif,image/webp"
+            (change)="onImage(imageInput)"
+          />
+        </div>
+        <div class="col-12">
+          <label class="form-label" for="eventDescription">Commentary</label>
+          <textarea
+            id="eventDescription"
+            class="form-control"
+            rows="2"
+            name="description"
+            [(ngModel)]="event.event_description"
+            placeholder="Describe the event..."
+          ></textarea>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="eventPlayer">{{ playerLabel }}</label>
+          <select id="eventPlayer" class="form-select" name="playerId" [(ngModel)]="event.player_id">
+            <option [ngValue]="null">Select Player</option>
+            @for (team of teams; track team.teamid) {
+              <optgroup [label]="team.Tname">
+                @for (player of team.players; track player.playerId) {
+                  <option [ngValue]="player.playerId">{{ player.playerName }} ({{ player.reg_no }})</option>
+                }
+              </optgroup>
+            }
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="eventPlayer2">{{ secondaryLabel }}</label>
+          <select id="eventPlayer2" class="form-select" name="secondaryPlayerId" [(ngModel)]="event.secondary_player_id">
+            <option [ngValue]="null">None</option>
+            @for (team of teams; track team.teamid) {
+              <optgroup [label]="team.Tname">
+                @for (player of team.players; track player.playerId) {
+                  <option [ngValue]="player.playerId">{{ player.playerName }} ({{ player.reg_no }})</option>
+                }
+              </optgroup>
+            }
+          </select>
+        </div>
+        <div class="col-12 text-center">
+          <button type="submit" class="btn btn-warning" [disabled]="eventForm.invalid || saving">
+            {{ saving ? "Saving..." : "Save Event" }}
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>

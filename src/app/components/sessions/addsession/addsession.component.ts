@@ -1,7 +1,8 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { EventService } from '../../../service/event.service';
+import { errorText } from '../../../shared/helpers';
 
 @Component({
   selector: 'app-addsession',
@@ -11,7 +12,8 @@ import { EventService } from '../../../service/event.service';
   standalone: false,
 })
 export class AddsessionComponent {
-  sessionObj: any = {};
+  sessionObj = { name: '', start_date: '', end_date: '' };
+  saving = false;
 
   constructor(
     private router: Router,
@@ -20,15 +22,16 @@ export class AddsessionComponent {
   ) {}
 
   onSessionAddReq() {
+    this.saving = true;
     this.service.addSession(this.sessionObj).subscribe({
-      next: (res) => {
-        this.toastr.success('Session added successfully');
+      next: () => {
+        this.toastr.success('Session added');
+        this.router.navigate(['/session']);
       },
-
       error: (err) => {
-        this.toastr.warning(err.message);
+        this.saving = false;
+        this.toastr.warning(errorText(err, 'The session could not be added.'));
       },
     });
-    this.sessionObj = '';
   }
 }

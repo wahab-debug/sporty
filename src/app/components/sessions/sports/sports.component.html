@@ -1,11 +1,4 @@
 <div class="container mt-4">
-  <!-- Title with condition -->
-  @if (selectedYear) {
-    <h3 class="mt-3 p-2 text-center">
-      Games of Season <span class="text-primary">{{ sessionName }}</span>
-    </h3>
-  }
-
   <!-- Dropdown for Selecting Season -->
   <div class="row justify-content-center mb-4">
     <div class="col-md-6 col-lg-4">
@@ -13,12 +6,12 @@
       <select
         id="yearSelect"
         class="form-control"
-        [(ngModel)]="selectedYear"
-        (ngModelChange)="gamesBySessionID()"
+        [(ngModel)]="selectedSession"
+        (ngModelChange)="loadGames()"
       >
-        <option value="" disabled selected>Select a season</option>
-        @for (session of sessionList; track session) {
-          <option [value]="session.id">
+        <option [ngValue]="null" disabled>Select a season</option>
+        @for (session of sessionList; track session.id) {
+          <option [ngValue]="session.id">
             {{ session.name }}
           </option>
         }
@@ -28,13 +21,13 @@
 
   <!-- Event list -->
   <div class="row">
-    @for (s of eventlist; track s) {
+    @for (s of eventlist; track s.sessionsportid) {
       <div class="col-md-6 col-lg-4 mb-4">
         <div class="card shadow-sm border-0">
           <div class="card-body text-center">
             <h5 class="card-title">
               <a
-                [routerLink]="['schedules', s.sessionsportid]"
+                [routerLink]="['/schedules', s.sessionsportid]"
                 class="text-decoration-none text-dark fw-bold"
               >
                 {{ s.game }}
@@ -43,6 +36,8 @@
           </div>
         </div>
       </div>
+    } @empty {
+      <p class="text-muted">{{ loading ? "Loading..." : "No games in this season yet." }}</p>
     }
   </div>
 </div>

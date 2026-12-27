@@ -2,7 +2,7 @@
   <!-- Team Names Section: One row on top -->
   <div class="row mb-3">
     <div class="col-md-12 text-center">
-      <h3>{{ matchDetails.Team1Name }} vs {{ matchDetails.Team2Name }}</h3>
+      <h3>{{ match.Team1Name }} vs {{ match.Team2Name }}</h3>
     </div>
   </div>
 
@@ -11,9 +11,9 @@
     <div class="col-md-12 text-center text-muted">
       <p>
         <strong>Match Date:</strong>
-        {{ matchDetails.matchDate | date: "medium" }}
+        {{ match.matchDate | date: "medium" }}
       </p>
-      <p><strong>Venue:</strong> {{ matchDetails.venue }}</p>
+      <p><strong>Venue:</strong> {{ match.venue }}</p>
     </div>
   </div>
 
@@ -21,19 +21,15 @@
   <div class="row mb-3">
     <div class="col-md-6 text-center">
       <h4>
-        {{ matchDetails.Team1Name }}:
-        <span class="display-4"
-          ><span class="display-4">{{
-            getSetsWon(matchDetails.Team1Name)
-          }}</span></span
-        >
+        {{ match.Team1Name }}:
+        <span class="display-4">{{ getSetsWon(match.team1_id) }}</span>
         (sets won)
       </h4>
     </div>
     <div class="col-md-6 text-center">
       <h4>
-        {{ matchDetails.Team2Name }}:
-        <span class="display-4">{{ getSetsWon(matchDetails.Team2Name) }}</span>
+        {{ match.Team2Name }}:
+        <span class="display-4">{{ getSetsWon(match.team2_id) }}</span>
         (sets won)
       </h4>
     </div>
@@ -46,15 +42,11 @@
       id="eventTypeSelect"
       class="form-control"
       [(ngModel)]="selectedEventType"
-      (change)="onEventTypeChange()"
     >
       <option value="">All Events</option>
-      <!-- Add this option -->
-      <option value="Point Scored">Point Scored</option>
-      <option value="Ace Serve">Ace Serve</option>
-      <option value="Smash">Smash</option>
-      <option value="Defensive Save">Defensive Save</option>
-      <option value="Foul">Foul</option>
+      @for (type of eventTypes; track type) {
+        <option [value]="type">{{ type }}</option>
+      }
     </select>
   </div>
   <!-- Display Match Events -->
@@ -64,7 +56,7 @@
     <h4 class="section-title">Match Timeline</h4>
 
     <div class="timeline">
-      @for (event of filteredMatchEvents; track event) {
+      @for (event of filteredEvents; track event) {
         <div class="timeline-item">
           <div class="timeline-card">
             <!-- Event Header -->
@@ -102,11 +94,11 @@
               @if (event.image_path) {
                 <div
                   class="media-preview"
-                  (click)="openImageOverlay(event.image_path)"
+                  (click)="selectedImage = event.image_path"
                 >
                   <img
                     [src]="
-                      'https://localhost:44321/Resources' + event.image_path
+                      eventImage(event.image_path)
                     "
                     alt="Event moment"
                     class="preview-image"
@@ -122,4 +114,9 @@
       }
     </div>
   </div>
+  @if (selectedImage) {
+    <div class="image-overlay" (click)="selectedImage = ''">
+      <img [src]="eventImage(selectedImage)" class="overlay-image" alt="Full size image" />
+    </div>
+  }
 </div>

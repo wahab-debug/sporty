@@ -1,7 +1,8 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { AuthService } from '../../service/auth.service';
+import { errorText } from '../../shared/helpers';
 
 @Component({
   selector: 'app-register',
@@ -11,39 +12,27 @@ import { AuthService } from '../../service/auth.service';
   standalone: false,
 })
 export class RegisterComponent {
-  signupObj: Signup;
+  signupObj = { name: '', registration_no: '', password: '' };
+  confirmPassword = '';
+  busy = false;
 
   constructor(
     private router: Router,
     private toastr: ToastrService,
     private service: AuthService,
-  ) {
-    this.signupObj = new Signup();
-  }
+  ) {}
 
   onSignup() {
+    this.busy = true;
     this.service.registerData(this.signupObj).subscribe({
-      next: (res) => {
-        this.toastr.success('Contact chairperson for approval');
-        this.router.navigateByUrl('dashboard');
+      next: () => {
+        this.toastr.success('Account created. You can log in now.');
+        this.router.navigate(['/login']);
       },
-
       error: (err) => {
-        this.toastr.warning(err.message);
+        this.busy = false;
+        this.toastr.warning(errorText(err, 'The account could not be created.'));
       },
     });
-  }
-}
-
-export class Signup {
-  name: string;
-  registration_no: string;
-  password: string;
-  role: string;
-  constructor() {
-    this.name = '';
-    this.registration_no = '';
-    this.password = '';
-    this.role = 'User';
   }
 }

@@ -18,13 +18,14 @@
     "@angular/platform-browser-dynamic": "^22.3.4",
     "@angular/router": "^22.3.4",
     "bootstrap": "^5.3.3",
-    "ngx-toastr": "^19.0.0",
+    "bootstrap-icons": "^1.11.3",
+    "ngx-toastr": "^20.0.5",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0",
     "zone.js": "~0.15.1"
   },
   "devDependencies": {
-    "@angular-devkit/build-angular": "^22.3.2",
+    "@angular/build": "^22.3.2",
     "@angular/cli": "^22.3.2",
     "@angular/compiler-cli": "^22.3.4",
     "@types/jasmine": "~5.1.0",
@@ -36,5 +37,11 @@
     "karma-jasmine": "~5.1.0",
     "karma-jasmine-html-reporter": "~2.1.0",
     "typescript": "~6.0.3"
+  },
+  "overrides": {
+    "ngx-toastr": {
+      "@angular/common": "$@angular/common",
+      "@angular/core": "$@angular/core"
+    }
   }
 }

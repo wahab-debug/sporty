@@ -1,98 +1,49 @@
 # Sporty
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 18.1.2.
+Website of the university Sports Week system: sessions, sports, team enrolment, schedules, live scoring and results.
+It needs the API from the separate `SportsWeekMgt` repository.
 
-## Development server
+Angular 22, Bootstrap 5.
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The application will automatically reload if you change any of the source files.
+## Run it on your computer
 
-## Code scaffolding
+1. Start the API (see its README). In Visual Studio it runs at `https://localhost:44321`.
+2. `npm install`
+3. `npm start`, then open `http://localhost:4200`.
 
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
+## Publish it
 
-## Build
+1. Write the address of the API in `public/config.js`:
 
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory.
+   ```js
+   window.sportyConfig = { serverUrl: 'https://address-of-the-api' };
+   ```
 
-## Running unit tests
+   The file is read when the page opens, so you can also change it in the published folder without a new build.
+2. `npm run build`. The website is in `dist/sporty/browser`.
+3. Upload that folder to any static host. The host must answer unknown addresses with `index.html`.
+4. Add the address of the website to `AllowedOrigins` in the settings of the API.
 
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
+## Who can do what
 
-## Running end-to-end tests
+| Role | Pages |
+| --- | --- |
+| Visitor | sports, schedules, scoreboards, rules, cricket gallery |
+| User (student) | enrol a team, follow matches, player statistics |
+| Captain | the same, for the team they lead |
+| Mod (event manager) | approve teams, make schedules and score matches of their own sport |
+| Admin | sessions, sports, managers, users, rules, session summary |
 
-Run `ng e2e` to execute the end-to-end tests via a platform of your choice. To use this command, you need to first add a package that implements end-to-end testing capabilities.
+The website only hides pages. The API checks every request, so changing the role in the browser gives no access.
 
-## Further help
+## Tests
 
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
-"# sporty" 
+`npm test` runs the unit tests in Chrome. GitHub Actions builds and tests every push.
 
-***********************COMMANDS FOR GENERATING STUFF*****************
-ng g class *classname* --type=model --skip-tests
-ng g component *name* --skip-tests
-ng generate service *name*
+## Where things are
 
-
-
-********************API end point Locations*************************
-----------------------1- FixtureImages Controller----------
-UploadImage()
-GetImages()
-
------------------------2- Game Controller ------------------
-gameBySession()
-getAllgames()
-addGame()
-gameAddToLatestSession()
-
--------------------------3- Matches Controller ---------------
-getMatches()
-setSchedule()
-AllScheduledFixtures()
-UpdateFixture()
-startMatch()
-
------------------------4- MatchEvents Controller --------------
-AddMatchEvents()
-
------------------------5- Player Controller -------------------
-getTeamPlayers()
-AddPlayer()
-studentList()
-getPlayerByTeamName()
-
-----------------------6- Rule Controller ---------------------
-viewRules()
-updateRules()
-viewRulesPerEM()
-
-----------------------7- Scoring Controller-------------------
-matchScores()
-AddOrUpdateCricketScore()
-UpdateCricketWinner()
-AddOrUpdateGoalBasedScore()
-UpdateGoalBasedWinner()
-AddOrUpdatePointBasedScore()
-UpdatePointBasedWinner()
-
-----------------------8- Session Controller ------------------
-sessionList()
-currentSession()
-sessionAdd()
-
----------------------9-  Team Controller --------------------
-getTeams()
-getByTeamId()
-postTeam()
-updateTeam()
-AllTeamsByEM()
-ApproveTeamById()
-allowedTeams()
-
-------------------10- User Controller ---------------------
-UserList()
-getById()
-PostUser()
-updateUser()
-deleteUser()
-getEventManagers()
+- `src/app/service` – one service per part of the API
+- `src/app/shared` – helpers and the interceptor that sends the login token
+- `src/app/guard` – which role may open which page
+- `src/app/components/scoring` – scoring pages, one per scoring type; cricket rules are in `sc-cricket/cricket-rules.ts`
+- `src/app/components/scoreboard` – public scoreboards, one per scoring type

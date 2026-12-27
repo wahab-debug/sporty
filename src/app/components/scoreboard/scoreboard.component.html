@@ -1,27 +1,11 @@
 <div class="container my-5">
   <h3 class="text-center mb-4">Match Scores : {{ sport }}</h3>
-  <span class="text-muted fs-7 d-block">
-    <!-- Match Status Based on Winner ID -->
-    @if (matchDetails.winner === null) {
-      <span>(<i>Match not started</i>)</span>
-    }
-    @if (matchDetails.winner === 0) {
-      <span>(<i>Match is being played</i>)</span>
-    }
-    @if (matchDetails.winner !== null && matchDetails.winner !== 0) {
-      <span>
-        (<i
-          >Winner:
-          {{
-            matchDetails.winner === matchDetails.team1_id
-              ? matchDetails.Team1Name
-              : matchDetails.Team2Name
-          }}</i
-        >)
-      </span>
-    }
-  </span>
-
+  @if (error) {
+    <div class="alert alert-warning">{{ error }}</div>
+  }
+  @if (result) {
+    <span class="text-muted fs-7 d-block">(<i>{{ result }}</i>)</span>
+  }
   @if (sportType === "Cricket") {
     <div>
       <app-cricketscore></app-cricketscore>

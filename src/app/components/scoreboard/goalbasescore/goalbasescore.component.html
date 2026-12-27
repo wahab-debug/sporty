@@ -3,26 +3,26 @@
   <!-- Header Section -->
   <div class="match-header">
     <h2 class="teams-title">
-      {{ matchDetails.Team1Name }} vs {{ matchDetails.Team2Name }}
+      {{ match.Team1Name }} vs {{ match.Team2Name }}
     </h2>
     <div class="match-meta">
       <p class="match-date">
-        {{ matchDetails.matchDate | date: "mediumDate" }}
+        {{ match.matchDate | date: "mediumDate" }}
       </p>
-      <p class="match-venue">{{ matchDetails.venue }}</p>
+      <p class="match-venue">{{ match.venue }}</p>
     </div>
   </div>
 
   <!-- Score Display -->
   <div class="score-display">
     <div class="team-score">
-      <div class="team-name">{{ matchDetails.Team1Name }}</div>
-      <div class="goals-count">{{ getGoals(matchDetails.Team1Name) }}</div>
+      <div class="team-name">{{ match.Team1Name }}</div>
+      <div class="goals-count">{{ getGoals(match.team1_id) }}</div>
     </div>
     <div class="score-separator">-</div>
     <div class="team-score">
-      <div class="team-name">{{ matchDetails.Team2Name }}</div>
-      <div class="goals-count">{{ getGoals(matchDetails.Team2Name) }}</div>
+      <div class="team-name">{{ match.Team2Name }}</div>
+      <div class="goals-count">{{ getGoals(match.team2_id) }}</div>
     </div>
   </div>
 
@@ -31,13 +31,11 @@
     <select
       class="event-select"
       [(ngModel)]="selectedEventType"
-      (change)="onEventTypeChange()"
     >
       <option value="">All Events</option>
-      <option value="Goal">Goal</option>
-      <option value="Foul">Foul</option>
-      <option value="Save">Save</option>
-      <option value="Penalty">Penalty</option>
+      @for (type of eventTypes; track type) {
+        <option [value]="type">{{ type }}</option>
+      }
     </select>
   </div>
 
@@ -46,7 +44,7 @@
     <h4 class="timeline-title">Match Timeline</h4>
 
     <div class="timeline">
-      @for (event of filteredMatchEvents; track event) {
+      @for (event of filteredEvents; track event) {
         <div class="timeline-item">
           <div class="timeline-card">
             <div class="event-header">
@@ -69,7 +67,7 @@
                 @if (event.player_name) {
                   <div class="participant">
                     <i class="bi bi-person-badge"></i>
-                    <span>Striked by {{ event.player_name }}</span>
+                    <span>{{ event.player_name }}</span>
                   </div>
                 }
                 @if (event.secondary_player_name) {
@@ -82,11 +80,11 @@
               @if (event.image_path) {
                 <div
                   class="media-preview"
-                  (click)="openImageOverlay(event.image_path)"
+                  (click)="selectedImage = event.image_path"
                 >
                   <img
                     [src]="
-                      'https://localhost:44321/Resources' + event.image_path
+                      eventImage(event.image_path)
                     "
                     alt="Event moment"
                     class="preview-image"
@@ -104,10 +102,10 @@
   </div>
 
   <!-- Image Overlay -->
-  @if (showOverlay) {
-    <div class="image-overlay" (click)="closeOverlay()">
+  @if (selectedImage) {
+    <div class="image-overlay" (click)="selectedImage = ''">
       <img
-        [src]="'https://localhost:44321/Resources' + selectedImage"
+        [src]="eventImage(selectedImage)"
         class="overlay-image"
         alt="Full size image"
       />

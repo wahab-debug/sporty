@@ -13,21 +13,29 @@
   <div class="row">
     <div class="col-12">
       <div class="list-group">
-        @for (t of teamList; track t) {
+        @for (t of teamList; track t.teamid) {
           <div class="list-group-item p-3 mb-3 border rounded-3">
             <div class="row align-items-center">
               <!-- Logo Column -->
               <div class="col-4 col-md-2 mb-3 mb-md-0">
-                <img
-                  [src]="t.image_path"
-                  alt="Team Logo"
-                  class="img-fluid rounded-3 object-fit-cover"
-                  style="width: 100px; height: 100px"
-                />
+                @if (t.image_path) {
+                  <img
+                    [src]="t.image_path"
+                    alt="Team Logo"
+                    class="img-fluid rounded-3 object-fit-cover"
+                    style="width: 100px; height: 100px"
+                  />
+                }
               </div>
               <!-- Team Name Column -->
               <div class="col-8 col-md-4">
                 <div class="fw-bold h5">{{ t.Tname }}</div>
+                <a class="btn btn-outline-primary btn-sm me-2" [routerLink]="['/teams/team-player', t.teamid]">Players</a>
+                @if (t.teamStatus === 0) {
+                  <a class="btn btn-outline-secondary btn-sm" routerLink="/enroll-team" [queryParams]="{ teamid: t.teamid }">
+                    Add players
+                  </a>
+                }
               </div>
               <!-- Semester Column -->
               <div class="col-6 col-md-3">
@@ -51,99 +59,33 @@
               </div>
             </div>
           </div>
+        } @empty {
+          <div class="alert alert-info">{{ loading ? "Loading..." : "You have not enrolled a team yet." }}</div>
         }
       </div>
     </div>
   </div>
   <!-- Matches Section -->
-  <div class="container mt-5">
-    <h2 class="mb-4">Upcoming Matches</h2>
-
-    <!-- Header Row (Hidden on mobile) -->
-    <div class="row d-none d-md-flex text-secondary fw-bold mb-2">
-      <div class="col-md-3">Match</div>
-      <div class="col-md-2">Date</div>
-      <div class="col-md-3">Venue</div>
-      <div class="col-md-2">Status</div>
-      <div class="col-md-2">Score</div>
-    </div>
-
-    <!-- Data Rows -->
-    <div class="row">
-      <div class="col-12">
-        <div class="list-group">
-          @for (match of matchesList; track match) {
-            <div class="list-group-item p-3 mb-3 border rounded-3">
-              <div class="row align-items-center">
-                <!-- Teams Column -->
-                <div class="col-12 col-md-3 mb-2 mb-md-0">
-                  <div class="d-flex align-items-center">
-                    <div class="text-center">
-                      <img
-                        [src]="match.team1Logo"
-                        alt="Team Logo"
-                        class="img-fluid rounded-3 object-fit-cover me-2"
-                        style="width: 40px; height: 40px"
-                      />
-                      <div class="small">{{ match.team1ShortName }}</div>
-                    </div>
-                    <div class="mx-2">vs</div>
-                    <div class="text-center">
-                      <img
-                        [src]="match.team2Logo"
-                        alt="Team Logo"
-                        class="img-fluid rounded-3 object-fit-cover ms-2"
-                        style="width: 40px; height: 40px"
-                      />
-                      <div class="small">{{ match.team2ShortName }}</div>
-                    </div>
-                  </div>
-                </div>
-                <!-- Date Column -->
-                <div class="col-6 col-md-2">
-                  <span class="d-md-none small text-muted">Date: </span>
-                  {{ match.date | date: "mediumDate" }}
-                </div>
-                <!-- Venue Column -->
-                <div class="col-6 col-md-3">
-                  <span class="d-md-none small text-muted">Venue: </span>
-                  <i class="fas fa-map-marker-alt text-danger me-1"></i
-                  >{{ match.venue }}
-                </div>
-                <!-- Status Column -->
-                <div class="col-6 col-md-2">
-                  <span
-                    class="badge"
-                    [ngClass]="{
-                      'bg-warning': match.status === 'upcoming',
-                      'bg-success': match.status === 'ongoing',
-                      'bg-secondary': match.status === 'completed',
-                    }"
-                  >
-                    {{ match.status | titlecase }}
-                  </span>
-                </div>
-                <!-- Score Column -->
-                <div class="col-6 col-md-2">
-                  <span class="d-md-none small text-muted">Score: </span>
-                  @if (match.status === "completed") {
-                    <div>{{ match.team1Score }} - {{ match.team2Score }}</div>
-                  } @else {
-                    -
-                  }
-                </div>
-              </div>
-            </div>
-          }
-        </div>
-
-        <!-- No Matches Message -->
-        @if (matchesList.length === 0) {
-          <div class="alert alert-info mt-3">
-            No upcoming matches found for your teams.
+  <h2 class="mt-5 mb-4">My Matches</h2>
+  <div class="list-group">
+    @for (match of matchesList; track match.fixture_id) {
+      <a
+        class="list-group-item list-group-item-action p-3 mb-3 border rounded-3"
+        [routerLink]="['/score-board', match.sport_name, 'match', match.fixture_id]"
+      >
+        <div class="row align-items-center">
+          <div class="col-md-4 fw-bold">{{ match.team1_name }} vs {{ match.team2_name }}</div>
+          <div class="col-md-3">{{ match.matchDate | date: "medium" }}</div>
+          <div class="col-md-2"><i class="fas fa-map-marker-alt text-danger me-1"></i>{{ match.venue }}</div>
+          <div class="col-md-3">
+            {{ resultText(match.winner_id, match.team1_id, match.team1_name, match.team2_name) }}
           </div>
-        }
-      </div>
-    </div>
+        </div>
+      </a>
+    } @empty {
+      @if (!loading) {
+        <div class="alert alert-info">No matches are scheduled for your teams.</div>
+      }
+    }
   </div>
 </div>

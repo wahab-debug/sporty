@@ -11,7 +11,7 @@
             class="form-control shadow-sm"
             id="search1"
             placeholder="Enter registration (e.g., 2021-arid-0151)"
-            (keyup.enter)="searchMyData($event.target.value, 1)"
+            (keyup.enter)="searchMyData(search1.value, 1)"
             #search1
           />
           <button
@@ -38,7 +38,7 @@
             class="form-control shadow-sm"
             id="search2"
             placeholder="Enter registration (e.g., 2021-arid-0151)"
-            (keyup.enter)="searchMyData($event.target.value, 2)"
+            (keyup.enter)="searchMyData(search2.value, 2)"
             #search2
           />
           <button
@@ -134,7 +134,7 @@
                         >
                           {{
                             fixture.winnerteam === "NotDecided"
-                              ? "Upcoming"
+                              ? "Not decided"
                               : "Completed"
                           }}
                         </span>
@@ -168,7 +168,7 @@
                       </div>
                       @if (fixture.winnerteam !== "NotDecided") {
                         <div class="badge bg-success">
-                          Winner: {{ fixture.winnerteam }}
+                          {{ fixture.winnerteam === "Draw" ? "Draw" : "Winner: " + fixture.winnerteam }}
                         </div>
                       }
                     </div>
@@ -202,7 +202,7 @@
               <h4 class="fw-bold">
                 <i
                   class="bi bi-{{
-                    sportName === 'Cricket' ? 'ball' : 'soccer'
+                    sportName === 'Cricket' ? 'trophy' : 'dribbble'
                   }} me-2"
                 ></i>
                 {{ sportName | titlecase }} Performance
@@ -213,7 +213,7 @@
                 }} fs-6"
               >
                 {{
-                  sportName === "Cricket" ? "CricketScore" : "GoalBasedScore"
+                  sportName === "Cricket" ? "Cricket" : "Goals"
                 }}
               </span>
             </div>
@@ -291,11 +291,10 @@
             <h5 class="fw-bold mb-3">
               <i class="bi bi-list-task me-2"></i>Match Details
             </h5>
-            <div class="accordion" id="matchAccordion{{ sportName }}">
+            <div class="accordion" >
               @for (
                 match of getMatchesBySport(sportName);
-                track match;
-                let i = $index
+                track match.Fixtureid
               ) {
                 <div class="accordion-item">
                   <h2 class="accordion-header">
@@ -303,22 +302,20 @@
                       class="accordion-button collapsed"
                       type="button"
                       data-bs-toggle="collapse"
-                      [attr.data-bs-target]="'#match' + sportName + i"
+                      [attr.data-bs-target]="'#match' + match.Fixtureid"
                     >
                       {{ match.Team1Name }} vs {{ match.Team2Name }}
                     </button>
                   </h2>
                   <div
-                    [id]="'match' + sportName + i"
+                    [id]="'match' + match.Fixtureid"
                     class="accordion-collapse collapse"
                   >
                     <div class="accordion-body">
                       <div class="row">
                         <div class="col-md-6">
-                          <!-- Since the API response doesn’t provide a date, we show the Fixture ID -->
                           <p class="mb-1">
-                            <i class="bi bi-calendar-event me-2"></i>
-                            Fixture ID: {{ match.Fixtureid }}
+                            <a [routerLink]="['/score-board', sportName, 'match', match.Fixtureid]">Open the scoreboard</a>
                           </p>
                         </div>
                         <div class="col-md-6">
