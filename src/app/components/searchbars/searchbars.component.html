@@ -11,6 +11,7 @@
             class="form-control shadow-sm"
             id="search1"
             placeholder="Enter registration (e.g., 2021-arid-0151)"
+            (input)="typed.next([search1.value, 1])"
             (keyup.enter)="searchMyData(search1.value, 1)"
             #search1
           />
@@ -22,7 +23,7 @@
           </button>
         </div>
         <small class="form-text text-muted"
-          >Press Enter or click search icon</small
+          >The search starts when the number is complete</small
         >
       </div>
     </div>
@@ -38,6 +39,7 @@
             class="form-control shadow-sm"
             id="search2"
             placeholder="Enter registration (e.g., 2021-arid-0151)"
+            (input)="typed.next([search2.value, 2])"
             (keyup.enter)="searchMyData(search2.value, 2)"
             #search2
           />
@@ -49,7 +51,7 @@
           </button>
         </div>
         <small class="form-text text-muted"
-          >Press Enter or click search icon</small
+          >The search starts when the number is complete</small
         >
       </div>
     </div>

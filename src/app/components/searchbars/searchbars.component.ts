@@ -1,8 +1,10 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, OnDestroy } from '@angular/core';
 import { SessionperformanceService } from '../../service/sessionperformance.service';
 import { errorText } from '../../shared/helpers';
-import { ToastrService } from 'ngx-toastr';
-import { timeout, TimeoutError } from 'rxjs';
+import { debounceTime, filter, Subject, Subscription, timeout, TimeoutError } from 'rxjs';
+
+// Such as 2021-arid-0151. Shorter texts are still being typed.
+const COMPLETE = /^\d{4}-[a-z]+-\d{3,5}$/i;
 
 @Component({
   selector: 'app-searchbars',
@@ -11,13 +13,32 @@ import { timeout, TimeoutError } from 'rxjs';
   changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
-export class SearchbarsComponent {
+export class SearchbarsComponent implements OnDestroy {
   firstSearchResult: any;
   secondSearchResult: any;
   loading = false;
   errorMessage = '';
 
-  constructor(private sessionPerformance: SessionperformanceService) {}
+  /** Text and search box while the user types. */
+  readonly typed = new Subject<[string, number]>();
+  private readonly searches: Subscription[];
+  private latest: (Subscription | undefined)[] = [];
+
+  constructor(private sessionPerformance: SessionperformanceService) {
+    this.searches = [1, 2].map((box) =>
+      this.typed
+        .pipe(
+          filter(([, type]) => type === box),
+          debounceTime(400),
+          filter(([text]) => COMPLETE.test(text.trim())),
+        )
+        .subscribe(([text]) => this.searchMyData(text, box)),
+    );
+  }
+
+  ngOnDestroy(): void {
+    [...this.searches, ...this.latest].forEach((s) => s?.unsubscribe());
+  }
 
   searchMyData(searchTerm: string, searchType: number) {
     searchTerm = searchTerm.trim();
@@ -40,7 +61,9 @@ export class SearchbarsComponent {
             .Getplayerrunsbybymatches(searchTerm)
             .pipe(timeout(10000));
 
-    searchObservable.subscribe({
+    // An older answer must not replace a newer one.
+    this.latest[searchType]?.unsubscribe();
+    this.latest[searchType] = searchObservable.subscribe({
       next: (data) => {
         if (searchType === 1) this.firstSearchResult = data;
         else this.secondSearchResult = data;
