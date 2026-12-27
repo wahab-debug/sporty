@@ -71,7 +71,7 @@
                   class="tb-media mt-2 position-relative"
                   (click)="selectedImage = event.image_path"
                 >
-                  <img
+                  <img loading="lazy"
                     [src]="
                       eventImage(event.image_path)
                     "

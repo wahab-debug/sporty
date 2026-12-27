@@ -82,7 +82,7 @@
                   class="media-preview"
                   (click)="selectedImage = event.image_path"
                 >
-                  <img
+                  <img loading="lazy"
                     [src]="
                       eventImage(event.image_path)
                     "

@@ -10,7 +10,7 @@ import { serverImage } from '../../shared/helpers';
       @for (delivery of deliveries; track delivery.deliveriesid) {
         <div class="col-md-4 mb-4">
           <div class="card shadow-sm">
-            <img
+            <img loading="lazy"
               [src]="serverImage(delivery.imagepath)"
               alt="Delivery"
               class="card-img"
