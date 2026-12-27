@@ -1,6 +1,9 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
-import { TeamService } from '../../../service/team.service';
+import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 import { ToastrService } from 'ngx-toastr';
+import { forkJoin, map, of, switchMap } from 'rxjs';
+import { ScheduleService } from '../../../service/schedule.service';
+import { TeamService } from '../../../service/team.service';
+import { errorText, resultText } from '../../../shared/helpers';
 
 @Component({
   selector: 'app-addteam',
@@ -9,72 +12,41 @@ import { ToastrService } from 'ngx-toastr';
   changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
-export class AddteamComponent {
-  teamList: [] = [];
-  // matchesList: any[] = [];
-  matchesList = [
-    {
-      team1Logo: 'https://via.placeholder.com/40x40.png?text=T1',
-      team1ShortName: 'GHOST',
-      team2Logo: 'https://via.placeholder.com/40x40.png?text=T2',
-      team2ShortName: 'KF',
-      date: '2024-03-15T14:00:00',
-      venue: 'pp',
-      status: 'upcoming',
-      team1Score: 23,
-      team2Score: 22,
-    },
-    {
-      team1Logo: 'https://via.placeholder.com/40x40.png?text=T1',
-      team1ShortName: 'GHOST',
-      team2Logo: 'https://via.placeholder.com/40x40.png?text=T2',
-      team2ShortName: 'KF',
-      date: '2024-03-15T14:00:00',
-      venue: 'pp',
-      status: 'ongoing',
-      team1Score: 23,
-      team2Score: 22,
-    },
-    {
-      team1Logo: 'https://via.placeholder.com/40x40.png?text=T1',
-      team1ShortName: 'BIIT STRIKERS',
-      team2Logo: 'https://via.placeholder.com/40x40.png?text=T2',
-      team2ShortName: 'KF',
-      date: '2024-03-15T14:00:00',
-      venue: 'pp',
-      status: 'completed',
-      team1Score: 23,
-      team2Score: 22,
-    },
-  ]; //testing purpose, original data will be fetched in above variable
+export class AddteamComponent implements OnInit {
+  readonly resultText = resultText;
+  teamList: any[] = [];
+  matchesList: any[] = [];
+  loading = true;
+
   constructor(
     private service: TeamService,
+    private scheduleService: ScheduleService,
     private toastr: ToastrService,
   ) {}
-  ngOnInit(): void {
-    this.onReq();
-    this.loadMatches();
-  }
-  onReq() {
-    const id = sessionStorage.getItem('id');
-    this.service.getUserAppliedTeams(id).subscribe({
-      next: (res) => {
-        this.teamList = res as any;
-      },
-      error: (err) => {
-        this.toastr.warning(err);
-      },
-    });
-  }
 
-  loadMatches() {
-    // this.cricketService.getUserMatches().subscribe({
-    //   next: (matches) => {
-    //     this.matchesList = matches;
-    //   },
-    //   error: (err) => {
-    //     console.error('Error loading matches:', err);
-    //   }
-    // });
+  ngOnInit(): void {
+    this.service
+      .getUserAppliedTeams()
+      .pipe(
+        map((res) => res as any[]),
+        switchMap((teams) => {
+          this.teamList = teams;
+          const sports = [...new Set(teams.map((team) => team.sport as string))];
+          return sports.length ? forkJoin(sports.map((sport) => this.scheduleService.getMatches(sport))) : of([]);
+        }),
+      )
+      .subscribe({
+        next: (matchesPerSport) => {
+          this.loading = false;
+          const myTeams = this.teamList.map((team) => team.teamid);
+          this.matchesList = matchesPerSport
+            .flat()
+            .filter((match) => myTeams.includes(match.team1_id) || myTeams.includes(match.team2_id));
+        },
+        error: (err) => {
+          this.loading = false;
+          this.toastr.warning(errorText(err, 'Your teams could not be loaded.'));
+        },
+      });
   }
 }

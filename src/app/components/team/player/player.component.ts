@@ -1,8 +1,8 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { PlayerService } from '../../../service/player.service';
-import { ToastrService } from 'ngx-toastr';
+import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { TeamService } from '../../../service/team.service';
+import { ToastrService } from 'ngx-toastr';
+import { PlayerService } from '../../../service/player.service';
+import { errorText } from '../../../shared/helpers';
 
 @Component({
   selector: 'app-player',
@@ -12,41 +12,25 @@ import { TeamService } from '../../../service/team.service';
   standalone: false,
 })
 export class PlayerComponent implements OnInit {
-  playerList: [] = [];
-  teamId: string | null = null;
-  result: any;
+  playerList: any[] = [];
+  loading = true;
 
   constructor(
     private service: PlayerService,
     private toastr: ToastrService,
-    private router: ActivatedRoute,
-    private game: TeamService,
+    private route: ActivatedRoute,
   ) {}
-  ngOnInit(): void {
-    this.router.paramMap.subscribe((params) => {
-      this.teamId = params.get('teamid');
-      if (this.teamId) {
-        this.onReq();
-      }
-    });
-  }
 
-  onReq() {
-    this.service.getTeamPlayers(this.teamId).subscribe({
+  ngOnInit(): void {
+    this.service.getTeamPlayers(this.route.snapshot.paramMap.get('teamid') ?? '').subscribe({
       next: (res) => {
-        this.playerList = res as any;
+        this.loading = false;
+        this.playerList = res;
       },
       error: (err) => {
-        this.toastr.warning(err.message);
+        this.loading = false;
+        this.toastr.warning(errorText(err, 'The players could not be loaded.'));
       },
     });
-  }
-  removePlayer(regNum) {
-    console.log(regNum);
-  }
-  confirmDelete(reg_no: string): void {
-    if (confirm('Are you sure you want to remove this player?')) {
-      this.removePlayer(reg_no);
-    }
   }
 }

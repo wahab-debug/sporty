@@ -5,31 +5,23 @@
       <span class="fw-bold">{{ playerList[0]?.teamName }}</span>
     </h2>
   }
-  @if (playerList.length === 0) {
+  @if (!loading && playerList.length === 0) {
     <h2 class="mb-4 text-danger text-center">No players available</h2>
   }
 
   <div class="row justify-content-center">
     <div class="col-md-8">
       <ul class="list-group shadow-lg">
-        @for (t of playerList; track t) {
+        @for (t of playerList; track t.playerId; let even = $even) {
           <li
             class="list-group-item d-flex justify-content-between align-items-center border rounded-3 px-4 py-3 mb-2"
-            [ngClass]="{
-              'bg-light': playerList.indexOf(t) % 2 === 0,
-              'bg-white': playerList.indexOf(t) % 2 !== 0,
-            }"
+            [class.bg-light]="even"
           >
             <div class="fw-bold text-dark">
               {{ t.playerName }} -
               <span class="text-muted">{{ t.reg_no }}</span>
             </div>
             <div class="fw-bold text-secondary">{{ t.teamName }}</div>
-            <div class="fw-bold">
-              <!-- <a (click)="confirmDelete(t.reg_no)" class="text-danger" style="cursor: pointer;">
-              <i class="fas fa-trash-alt"></i>
-            </a> -->
-            </div>
           </li>
         }
       </ul>

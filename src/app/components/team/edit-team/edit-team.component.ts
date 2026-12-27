@@ -1,7 +1,8 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { TeamService } from '../../../service/team.service';
+import { errorText, imageProblem, readAsDataUrl } from '../../../shared/helpers';
 
 @Component({
   selector: 'app-edit-team',
@@ -11,61 +12,49 @@ import { TeamService } from '../../../service/team.service';
   standalone: false,
 })
 export class EditTeamComponent implements OnInit {
+  team: any = null;
+  saving = false;
+
   constructor(
-    private router: ActivatedRoute,
+    private route: ActivatedRoute,
     private toastr: ToastrService,
     private service: TeamService,
-    private redirect: Router,
+    private router: Router,
   ) {}
+
   ngOnInit(): void {
-    this.loadForm();
+    this.service.getByTeamId(this.route.snapshot.paramMap.get('teamid')).subscribe({
+      next: (res: any) => {
+        this.team = res[0] ?? null;
+        if (!this.team) this.toastr.error('Team not found.');
+      },
+      error: (err) => this.toastr.error(errorText(err, 'The team could not be loaded.')),
+    });
   }
-  teamDetail: Team = {
-    teamid: 0,
-    Tname: '',
-    className: '',
-    session_id: 0,
-    captain_id: 0,
-    sport_id: 0,
-    image_path: '',
-    teamStatus: 0,
-  };
+
+  async onLogo(input: HTMLInputElement) {
+    const file = input.files?.[0];
+    if (!file) return;
+    const problem = imageProblem(file, 2);
+    if (problem) {
+      this.toastr.warning(problem);
+      input.value = '';
+      return;
+    }
+    this.team.image_path = await readAsDataUrl(file);
+  }
+
   onSubmit() {
-    this.service.updateTeam(this.teamDetail.teamid, this.teamDetail).subscribe({
-      next: (res) => {
-        this.toastr.success('updated successfully');
-        this.redirect.navigate(['teams']);
+    this.saving = true;
+    this.service.updateTeam(this.team.teamid, this.team).subscribe({
+      next: () => {
+        this.toastr.success('Team updated');
+        this.router.navigate(['/teams']);
       },
       error: (err) => {
-        this.toastr.warning('Error updating user');
+        this.saving = false;
+        this.toastr.warning(errorText(err, 'The team could not be updated.'));
       },
     });
   }
-  loadForm() {
-    this.router.paramMap.subscribe({
-      next: (res) => {
-        const id = res.get('teamid');
-        if (id) {
-          this.service.getByTeamId(id).subscribe({
-            next: (response) => {
-              this.teamDetail = response[0] as Team;
-            },
-            error: (err) => {
-              this.toastr.error(err.message);
-            },
-          });
-        }
-      },
-    });
-  }
-}
-export class Team {
-  teamid: number;
-  Tname: string;
-  className: string;
-  session_id: number;
-  captain_id: number;
-  sport_id: number;
-  image_path: string;
-  teamStatus: number;
 }
