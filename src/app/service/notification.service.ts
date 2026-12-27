@@ -24,8 +24,13 @@ export class NotificationService {
     return this.http.put(this.url + 'markAsRead?fixtureId=' + fixtureId, null);
   }
 
-  /** Matches the logged-in user follows. */
-  fetchNotifications() {
-    return this.http.get<any[]>(this.url + 'fetchNotifications');
+  /** One page of the matches the logged-in user follows. */
+  fetchNotifications(page: number) {
+    return this.http.get<{ total: number; items: any[] }>(this.url + 'fetchNotifications', { params: { page } });
+  }
+
+  /** Ids of all matches the logged-in user follows. */
+  followedMatches() {
+    return this.http.get<number[]>(this.url + 'followedMatches');
   }
 }

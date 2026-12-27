@@ -34,8 +34,8 @@ export class OffergamesComponent implements OnInit {
       next: (res) => (this.sports = res as any[]),
       error: (err) => this.toastr.error(errorText(err, 'The sports could not be loaded.')),
     });
-    this.user.getAllUsers().subscribe({
-      next: (res) => (this.managers = (res as any[]).filter((u) => u.role === 'Mod')),
+    this.user.getUsers({ role: 'Mod', pageSize: 100 }).subscribe({
+      next: (res) => (this.managers = res.items),
       error: (err) => this.toastr.error(errorText(err, 'The managers could not be loaded.')),
     });
   }

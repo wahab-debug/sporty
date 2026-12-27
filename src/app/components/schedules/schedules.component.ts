@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
+import { debounceTime, Subject, Subscription } from 'rxjs';
 import { AuthService } from '../../service/auth.service';
 import { NotificationService } from '../../service/notification.service';
 import { ScheduleService } from '../../service/schedule.service';
@@ -13,13 +14,15 @@ import { errorText, resultText } from '../../shared/helpers';
   changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
-export class SchedulesComponent implements OnInit {
+export class SchedulesComponent implements OnInit, OnDestroy {
   readonly resultText = resultText;
   readonly isLoggedIn: boolean;
   readonly isManager: boolean;
 
   loading = true;
   searchQuery = '';
+  readonly search = new Subject<string>();
+  private searching?: Subscription;
   sortOrder: 'asc' | 'desc' = 'asc';
   filteredSchedules: any[] = [];
   private schedules: any[] = [];
@@ -37,6 +40,7 @@ export class SchedulesComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.searching = this.search.pipe(debounceTime(200)).subscribe(() => this.filterSchedules());
     this.route.paramMap.subscribe((params) => {
       this.loading = true;
       this.service.getMatchesbySessionSport(params.get('game') ?? '').subscribe({
@@ -52,11 +56,15 @@ export class SchedulesComponent implements OnInit {
       });
     });
     if (this.isLoggedIn) {
-      this.notificationService.fetchNotifications().subscribe({
-        next: (list) => (this.followed = new Set(list.map((n) => n.FixtureId))),
+      this.notificationService.followedMatches().subscribe({
+        next: (list) => (this.followed = new Set(list)),
         error: (err) => this.toastr.warning(errorText(err, 'Followed matches could not be loaded.')),
       });
     }
+  }
+
+  ngOnDestroy(): void {
+    this.searching?.unsubscribe();
   }
 
   filterSchedules() {

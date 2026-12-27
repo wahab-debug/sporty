@@ -23,6 +23,8 @@ interface MatchNotification {
 export class NotificationsComponent implements OnInit {
   notifications: MatchNotification[] = [];
   loading = true;
+  page = 1;
+  total = 0;
 
   constructor(
     private toastr: ToastrService,
@@ -30,10 +32,17 @@ export class NotificationsComponent implements OnInit {
   ) {}
 
   ngOnInit() {
-    this.notificationService.fetchNotifications().subscribe({
+    this.loadPage(1);
+  }
+
+  loadPage(page: number) {
+    this.loading = true;
+    this.notificationService.fetchNotifications(page).subscribe({
       next: (res) => {
         this.loading = false;
-        this.notifications = res;
+        this.page = page;
+        this.total = res.total;
+        this.notifications = res.items;
       },
       error: (err) => {
         this.loading = false;
@@ -53,8 +62,9 @@ export class NotificationsComponent implements OnInit {
   unfollow(notification: MatchNotification) {
     this.notificationService.removeNotification(notification.FixtureId).subscribe({
       next: (message) => {
-        this.notifications = this.notifications.filter((n) => n !== notification);
         this.toastr.success(message);
+        // The last match of a page: show the page before it.
+        this.loadPage(this.notifications.length === 1 ? Math.max(1, this.page - 1) : this.page);
       },
       error: (err) => this.toastr.warning(errorText(err)),
     });

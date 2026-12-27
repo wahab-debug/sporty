@@ -4,6 +4,14 @@
       <h2 class="mb-0">Users</h2>
     </div>
     <div class="card-body p-0">
+      <input
+        type="search"
+        class="form-control m-3 w-auto"
+        placeholder="Search name or registration#"
+        aria-label="Search users"
+        [(ngModel)]="searchText"
+        (ngModelChange)="search.next($event)"
+      />
       <!-- Header Row -->
       <ul class="list-group list-group-flush">
         <li
@@ -31,8 +39,11 @@
               </a>
             </span>
           </li>
+        } @empty {
+          <li class="list-group-item text-muted">{{ loading ? "Loading..." : "No user found." }}</li>
         }
       </ul>
+      <app-pager [page]="page" [pageSize]="pageSize" [total]="total" (pageChange)="goTo.next($event)" />
     </div>
   </div>
 </div>

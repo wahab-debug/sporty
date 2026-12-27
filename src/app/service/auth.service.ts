@@ -10,6 +10,15 @@ export interface LoginResponse {
   role: string;
 }
 
+export interface UserPage {
+  total: number;
+  items: LoginResponse[];
+}
+
+/**
+ * The login itself is a cookie that scripts cannot read; the server sets and checks it.
+ * Only the name and role are kept here, to know which links and pages to show.
+ */
 @Injectable({
   providedIn: 'root',
 })
@@ -48,8 +57,8 @@ export class AuthService {
     return this.isLoggedIn() ? (localStorage.getItem('role') ?? '') : '';
   }
 
-  getAllUsers() {
-    return this.http.get(this.url + 'userlist');
+  getUsers(filter: { search?: string; role?: string; page?: number; pageSize?: number }) {
+    return this.http.get<UserPage>(this.url + 'userlist', { params: filter });
   }
 
   /** Sport run by the logged-in event manager. */

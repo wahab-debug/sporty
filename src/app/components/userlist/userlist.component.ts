@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy, OnInit } from '@angular/core';
 import { ToastrService } from 'ngx-toastr';
-import { AuthService } from '../../service/auth.service';
+import { catchError, debounceTime, distinctUntilChanged, EMPTY, map, merge, Subject, Subscription, switchMap, tap } from 'rxjs';
+import { AuthService, LoginResponse } from '../../service/auth.service';
 import { errorText } from '../../shared/helpers';
 
 @Component({
@@ -10,8 +11,16 @@ import { errorText } from '../../shared/helpers';
   changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
-export class UserlistComponent implements OnInit {
-  userList: any[] = [];
+export class UserlistComponent implements OnInit, OnDestroy {
+  readonly pageSize = 25;
+  userList: LoginResponse[] = [];
+  total = 0;
+  page = 1;
+  searchText = '';
+  loading = true;
+  readonly search = new Subject<string>();
+  readonly goTo = new Subject<number>();
+  private loader?: Subscription;
 
   constructor(
     private service: AuthService,
@@ -19,9 +28,38 @@ export class UserlistComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    this.service.getAllUsers().subscribe({
-      next: (res) => (this.userList = res as any[]),
-      error: (err) => this.toastr.error(errorText(err, 'The users could not be loaded.')),
-    });
+    const typed = this.search.pipe(
+      map((text) => text.trim()),
+      debounceTime(300),
+      distinctUntilChanged(),
+      map(() => 1),
+    );
+    // switchMap drops the answer of an older search that arrives late.
+    this.loader = merge(typed, this.goTo)
+      .pipe(
+        tap((page) => {
+          this.page = page;
+          this.loading = true;
+        }),
+        switchMap((page) =>
+          this.service.getUsers({ search: this.searchText.trim(), page, pageSize: this.pageSize }).pipe(
+            catchError((err) => {
+              this.loading = false;
+              this.toastr.error(errorText(err, 'The users could not be loaded.'));
+              return EMPTY;
+            }),
+          ),
+        ),
+      )
+      .subscribe((res) => {
+        this.loading = false;
+        this.userList = res.items;
+        this.total = res.total;
+      });
+    this.goTo.next(1);
+  }
+
+  ngOnDestroy(): void {
+    this.loader?.unsubscribe();
   }
 }
