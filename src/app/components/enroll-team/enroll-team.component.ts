@@ -5,7 +5,8 @@ import { AuthService } from '../../service/auth.service';
 import { EventService } from '../../service/event.service';
 import { PlayerService } from '../../service/player.service';
 import { TeamService } from '../../service/team.service';
-import { errorText, imageProblem, readAsDataUrl } from '../../shared/helpers';
+import { errorText, readAsDataUrl } from '../../shared/helpers';
+import { LOGO_SIZE, preparePicture } from '../../shared/picture';
 import { enrolmentProblem, suggestTeamType, TEAM_SIZES, TeamType } from './team-size';
 
 @Component({
@@ -89,14 +90,17 @@ export class EnrollTeamComponent implements OnInit {
 
   async onLogo(input: HTMLInputElement) {
     const file = input.files?.[0];
-    const problem = file ? imageProblem(file, 2) : '';
-    if (problem) {
-      this.toastr.warning(problem);
+    this.team.image_path = '';
+    if (!file) return;
+    this.saving = true; // nothing can be sent before the picture is ready
+    try {
+      this.team.image_path = await readAsDataUrl(await preparePicture(file, 2, LOGO_SIZE));
+    } catch (err) {
+      this.toastr.warning((err as Error).message);
       input.value = '';
     } finally {
       this.saving = false;
     }
-    this.team.image_path = file && !problem ? await readAsDataUrl(file) : '';
   }
 
   next() {

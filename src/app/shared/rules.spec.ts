@@ -1,6 +1,7 @@
 import { knockoutRounds } from '../components/schedules/bracket';
 import { nextBatsmen, possibleWickets, splitRuns } from '../components/scoring/sc-cricket/cricket-rules';
 import { enrolmentProblem, suggestTeamType } from '../components/enroll-team/team-size';
+import { LOGO_SIZE, preparePicture } from './picture';
 import { errorText, imageProblem, localDateTime, resultText, serverImage } from './helpers';
 
 describe('cricket rules', () => {
@@ -84,5 +85,25 @@ describe('helpers', () => {
     expect(imageProblem(new File(['x'], 'a.png', { type: 'image/png' }), 2)).toBe('');
     expect(imageProblem(new File(['x'], 'a.svg', { type: 'image/svg+xml' }), 2)).not.toBe('');
     expect(localDateTime(new Date(2026, 0, 2, 3, 4, 5))).toBe('2026-01-02T03:04:05');
+  });
+});
+
+describe('pictures', () => {
+  const draw = (width: number, height: number) => {
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    return new Promise<File>((resolve) => canvas.toBlob((blob) => resolve(new File([blob!], 'a.png', { type: 'image/png' }))));
+  };
+
+  it('makes large pictures small and WebP', async () => {
+    const picture = await preparePicture(await draw(1000, 500), 2, LOGO_SIZE);
+    const size = await createImageBitmap(picture);
+    expect(picture.type).toBe('image/webp');
+    expect([size.width, size.height]).toEqual([256, 128]);
+  });
+
+  it('refuses other files', async () => {
+    await expectAsync(preparePicture(new File(['x'], 'a.pdf', { type: 'application/pdf' }), 2, 256)).toBeRejected();
   });
 });

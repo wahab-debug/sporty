@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, ElementRef, inject, ViewChild } from '@angular/core';
 import { CricketspecialService } from '../../../service/cricketspecial.service';
-import { errorText, imageProblem, readAsDataUrl } from '../../../shared/helpers';
+import { errorText, readAsDataUrl } from '../../../shared/helpers';
+import { PHOTO_SIZE, preparePicture } from '../../../shared/picture';
 import { MatchPlayer, MatchScoring } from '../match-scoring';
 import { EXTRAS, needsFielder, nextBatsmen, possibleWickets, splitRuns } from './cricket-rules';
 
@@ -120,12 +121,17 @@ export class ScCricketComponent extends MatchScoring {
 
   async onImage(input: HTMLInputElement) {
     const file = input.files?.[0];
-    const problem = file ? imageProblem(file, 5) : '';
-    if (problem) {
-      this.toastr.warning(problem);
+    this.image = '';
+    if (!file) return;
+    this.saving = true; // nothing can be sent before the picture is ready
+    try {
+      this.image = await readAsDataUrl(await preparePicture(file, 5, PHOTO_SIZE));
+    } catch (err) {
+      this.toastr.warning((err as Error).message);
       input.value = '';
+    } finally {
+      this.saving = false;
     }
-    this.image = file && !problem ? await readAsDataUrl(file) : '';
   }
 
   private problem(): string {

@@ -2,7 +2,8 @@ import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { TeamService } from '../../../service/team.service';
-import { errorText, imageProblem, readAsDataUrl } from '../../../shared/helpers';
+import { errorText, readAsDataUrl } from '../../../shared/helpers';
+import { LOGO_SIZE, preparePicture } from '../../../shared/picture';
 
 @Component({
   selector: 'app-edit-team',
@@ -35,13 +36,15 @@ export class EditTeamComponent implements OnInit {
   async onLogo(input: HTMLInputElement) {
     const file = input.files?.[0];
     if (!file) return;
-    const problem = imageProblem(file, 2);
-    if (problem) {
-      this.toastr.warning(problem);
+    this.saving = true; // nothing can be sent before the picture is ready
+    try {
+      this.team.image_path = await readAsDataUrl(await preparePicture(file, 2, LOGO_SIZE));
+    } catch (err) {
+      this.toastr.warning((err as Error).message);
       input.value = '';
-      return;
+    } finally {
+      this.saving = false;
     }
-    this.team.image_path = await readAsDataUrl(file);
   }
 
   onSubmit() {

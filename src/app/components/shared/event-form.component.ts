@@ -3,7 +3,8 @@ import { ToastrService } from 'ngx-toastr';
 import { firstValueFrom } from 'rxjs';
 import { MatchEventsService } from '../../service/match-events.service';
 import { MemoriesService } from '../../service/memories.service';
-import { errorText, imageProblem, localDateTime } from '../../shared/helpers';
+import { errorText, localDateTime } from '../../shared/helpers';
+import { PHOTO_SIZE, preparePicture } from '../../shared/picture';
 import { TeamWithPlayers } from '../scoring/match-scoring';
 
 const emptyEvent = () => ({
@@ -37,13 +38,18 @@ export class EventFormComponent {
     private events: MatchEventsService,
   ) {}
 
-  onImage(input: HTMLInputElement) {
-    this.image = input.files?.[0] ?? null;
-    const problem = this.image ? imageProblem(this.image, 5) : '';
-    if (problem) {
-      this.toastr.warning(problem);
+  async onImage(input: HTMLInputElement) {
+    const file = input.files?.[0];
+    this.image = null;
+    if (!file) return;
+    this.saving = true; // nothing can be sent before the picture is ready
+    try {
+      this.image = await preparePicture(file, 5, PHOTO_SIZE);
+    } catch (err) {
+      this.toastr.warning((err as Error).message);
       input.value = '';
-      this.image = null;
+    } finally {
+      this.saving = false;
     }
   }
 
