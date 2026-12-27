@@ -1,8 +1,12 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { ScheduleService } from '../../service/schedule.service';
+import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 import { ToastrService } from 'ngx-toastr';
+import { map, of, switchMap } from 'rxjs';
 import { CricketspecialService } from '../../service/cricketspecial.service';
+import { EventService } from '../../service/event.service';
+import { ScheduleService } from '../../service/schedule.service';
+import { errorText } from '../../shared/helpers';
 
+/** Pictures of a cricket match in the current session, by time, match and kind of ball. */
 @Component({
   selector: 'app-taskwork',
   templateUrl: './taskwork.component.html',
@@ -11,174 +15,65 @@ import { CricketspecialService } from '../../service/cricketspecial.service';
   standalone: false,
 })
 export class TaskworkComponent implements OnInit {
+  matches: any[] = [];
+  selectedTime = '';
+  selectedMatch: number | null = null;
+  selectedEventType = '';
+  deliveries: any[] = [];
+  loading = true;
+
   constructor(
+    private eventService: EventService,
     private scheduleService: ScheduleService,
     private toastr: ToastrService,
     private cricketService: CricketspecialService,
   ) {}
-  showDiv: boolean = false;
-  matches;
-  selectedYear;
-  filteredMatches;
-  requestedMatch;
-  teamName;
-  playerDetails: any;
-  deliveryDetails: any;
-  motmImage: string;
-  selectedEventType;
-  filteredMatchEvents;
-  matchEventsVar;
-  ngOnInit() {
-    this.getMatches();
-  }
 
-  getMatches() {
-    this.scheduleService.getMatchesofCricket().subscribe({
-      next: (res) => {
-        this.matches = res;
-        this.fetchTeams();
-      },
-      error: (err) => {
-        this.toastr.error('Error while loading');
-      },
-    });
-  }
-  fetchTeams() {
-    this.scheduleService
-      .getMatchesofCricketwithTime(this.selectedYear)
+  ngOnInit() {
+    this.eventService
+      .getSportBySession()
+      .pipe(
+        map((games) => (games as any[]).find((game) => game.scoring_type === 'Cricket')),
+        switchMap((cricket) =>
+          cricket ? this.scheduleService.getMatchesbySessionSport(cricket.sessionsportid) : of([]),
+        ),
+      )
       .subscribe({
-        next: (res) => {
-          this.filteredMatches = res;
+        next: (matches) => {
+          this.loading = false;
+          this.matches = matches.filter((match) => match.team1_id && match.team2_id);
         },
-        // error:err=>{
-        //   this.toastr.error('No match in this slot');
-        // }
+        error: (err) => {
+          this.loading = false;
+          this.toastr.error(errorText(err, 'The matches could not be loaded.'));
+        },
       });
   }
 
-  requestData(t) {
-    this.cricketService.GetImagePath(t).subscribe({
-      next: (data: MotmResponse) => {
-        this.motmImage = data.MOMimagepath;
-        this.playerDetails = data.playerDetails;
-        this.deliveryDetails = data.Deliveryimages;
-        this.matchEventsVar = data.Deliveryimages;
-      },
+  get times(): string[] {
+    return [...new Set(this.matches.map((match) => match.matchDate as string).filter(Boolean))];
+  }
+
+  get matchesAtTime(): any[] {
+    return this.selectedTime ? this.matches.filter((match) => match.matchDate === this.selectedTime) : this.matches;
+  }
+
+  onTimeChange() {
+    this.selectedMatch = null;
+    this.deliveries = [];
+  }
+
+  loadPictures() {
+    this.deliveries = [];
+    if (!this.selectedMatch) return;
+    this.cricketService.GetImagePath(this.selectedMatch).subscribe({
+      next: (data: any) => (this.deliveries = data.Deliveryimages),
+      error: (err) => this.toastr.error(errorText(err, 'The pictures could not be loaded.')),
     });
   }
-  // showSix(){
-  //   this.selectedEventType == 6;
-  //   if (this.selectedEventType===6) {
-  //     this.filteredMatchEvents = this.matchEventsVar.filter(event =>
-  //         event.score === this.selectedEventType
-  //     );
 
-  //     console.log(this.filteredMatchEvents);
-
-  // } else {
-  //     // Show all events when no filter is selected
-  //     this.filteredMatchEvents = [...this.matchEventsVar];
-  // }
-  // }
-  // showFour(){
-  //   this.selectedEventType == 4;
-  //   if (this.selectedEventType === 4) {
-  //     this.filteredMatchEvents = this.matchEventsVar.filter(event =>
-  //         event.score === this.selectedEventType
-  //     );
-
-  //     console.log(this.filteredMatchEvents);
-
-  // } else {
-  //     // Show all events when no filter is selected
-  //     this.filteredMatchEvents = [...this.matchEventsVar];
-  // }
-  // }
-  // showCatch(){
-  //   if (this.selectedEventType) {
-  //     this.filteredMatchEvents = this.matchEventsVar.filter(event =>
-  //         event.score === this.selectedEventType
-  //     );
-
-  //     console.log(this.filteredMatchEvents);
-
-  // } else {
-  //     // Show all events when no filter is selected
-  //     this.filteredMatchEvents = [...this.matchEventsVar];
-  // }
-  // }
-  // showBowled(){
-  //   if (this.selectedEventType) {
-  //     this.filteredMatchEvents = this.matchEventsVar.filter(event =>
-  //         event.score === this.selectedEventType
-  //     );
-  //     console.log(this.filteredMatchEvents);
-
-  // } else {
-  //     // Show all events when no filter is selected
-  //     this.filteredMatchEvents = [...this.matchEventsVar];
-  // }
-  // }
-
-  onEventTypeChange() {
-    if (!this.selectedYear || !this.requestedMatch) {
-      this.toastr.warning('Please select valid teams and time slots');
-      return;
-    }
-    this.filterEventsByType();
+  get filteredDeliveries(): any[] {
+    const type = this.selectedEventType;
+    return type ? this.deliveries.filter((d) => d.score === type || d.wicket === type) : this.deliveries;
   }
-  filterEventsByType() {
-    debugger;
-    if (
-      (this.selectedEventType && this.selectedEventType === '4') ||
-      this.selectedEventType === '6'
-    ) {
-      this.filteredMatchEvents = this.matchEventsVar.filter(
-        (event) => event.score === this.selectedEventType,
-      );
-      console.log(this.filteredMatchEvents);
-      if (this.filteredMatchEvents.length == 0) {
-        this.toastr.show('No images for selected event');
-      }
-    } else if (
-      (this.selectedEventType && this.selectedEventType === 'Caught') ||
-      this.selectedEventType === 'Bowled'
-    ) {
-      this.filteredMatchEvents = this.matchEventsVar.filter(
-        (event) => event.wicket === this.selectedEventType,
-      );
-      console.log(this.filteredMatchEvents);
-      if (this.filteredMatchEvents == 0) {
-        this.toastr.show('No images for selected event');
-      }
-    } else {
-      // Show all events when no filter is selected
-      this.filteredMatchEvents = [...this.matchEventsVar];
-    }
-  }
-}
-interface MotmResponse {
-  MOMimagepath: string;
-  playerDetails: {
-    studentreg: string;
-    name: string;
-    section: string;
-    semno: number;
-    discipline: string;
-    runsscored: number;
-    wickets_taken: number;
-  };
-  Deliveryimages: Array<{
-    imagepath: string;
-    deliveriesid: number;
-    score: string;
-    wicket: string;
-    StrikerName: string;
-    NonStrikerName: string;
-    BowlerName: string;
-    DismissedPlayerName: string;
-    FielderName: string;
-    OverNumber: number;
-    BallNumber: number;
-  }>;
 }

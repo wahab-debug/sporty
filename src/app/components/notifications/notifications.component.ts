@@ -1,6 +1,17 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 import { ToastrService } from 'ngx-toastr';
 import { NotificationService } from '../../service/notification.service';
+import { errorText } from '../../shared/helpers';
+
+interface MatchNotification {
+  FixtureId: number;
+  IsRead: number;
+  Team1Name: string;
+  Team2Name: string;
+  MatchType: string;
+  MatchDate: string;
+  WinnerTeam: string;
+}
 
 @Component({
   selector: 'app-notifications',
@@ -10,7 +21,8 @@ import { NotificationService } from '../../service/notification.service';
   standalone: false,
 })
 export class NotificationsComponent implements OnInit {
-  notifications: any[] = [];
+  notifications: MatchNotification[] = [];
+  loading = true;
 
   constructor(
     private toastr: ToastrService,
@@ -18,53 +30,33 @@ export class NotificationsComponent implements OnInit {
   ) {}
 
   ngOnInit() {
-    this.loadNotifications();
-  }
-
-  private loadNotifications() {
-    const userId = sessionStorage.getItem('id');
-    if (!userId) {
-      this.toastr.error('User not authenticated');
-      return;
-    }
-
-    this.notificationService.fetchNotifications(+userId).subscribe({
-      next: (res: Notification[]) => {
+    this.notificationService.fetchNotifications().subscribe({
+      next: (res) => {
+        this.loading = false;
         this.notifications = res;
       },
       error: (err) => {
-        this.toastr.error('Failed to load notifications');
-        console.error('Notification error:', err);
+        this.loading = false;
+        this.toastr.error(errorText(err, 'The notifications could not be loaded.'));
       },
     });
   }
 
-  markAsRead(fixtureId: number) {
-    // this.notificationService.markAsRead(fixtureId).subscribe({
-    //   next: () => {
-    //     const notification = this.notifications.find(n => n.FixtureId === fixtureId);
-    //     if (notification) {
-    //       notification.IsRead = true;
-    //     }
-    //   },
-    //   error: (err) => {
-    //     this.toastr.warning('Could not mark notification as read');
-    //     console.error('Mark read error:', err);
-    //   }
-    // });
-    console.log(fixtureId);
+  markAsRead(notification: MatchNotification) {
+    if (notification.IsRead) return;
+    this.notificationService.markAsRead(notification.FixtureId).subscribe({
+      next: () => (notification.IsRead = 1),
+      error: (err) => this.toastr.warning(errorText(err)),
+    });
   }
-}
 
-interface Notification {
-  FixtureId: number;
-  IsRead: boolean;
-  Team1Name: string;
-  Team1Id: number;
-  Team2Name: string;
-  Team2Id: number;
-  MatchType: string;
-  MatchDate: Date;
-  WinnerTeam: string;
-  WinnerId: number;
+  unfollow(notification: MatchNotification) {
+    this.notificationService.removeNotification(notification.FixtureId).subscribe({
+      next: (message) => {
+        this.notifications = this.notifications.filter((n) => n !== notification);
+        this.toastr.success(message);
+      },
+      error: (err) => this.toastr.warning(errorText(err)),
+    });
+  }
 }

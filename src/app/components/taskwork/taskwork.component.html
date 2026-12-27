@@ -1,195 +1,39 @@
-<div class="container mb-3">
-  <div class="row justify-content-center mb-4">
-    <div class="col-md-6 col-lg-4">
-      <label for="yearSelect" class="fw-bold">Select Time:</label>
-      <select
-        id="yearSelect"
-        class="form-control"
-        [(ngModel)]="selectedYear"
-        (ngModelChange)="fetchTeams()"
-      >
-        <option value="" disabled selected>Select a slot</option>
-        @for (date of matches; track date) {
-          <option [value]="date.matchDate">
-            {{ date.matchDate | date: "medium" }}
-          </option>
-        }
-      </select>
-    </div>
-  </div>
-  <div class="row justify-content-center mb-4">
-    <div class="col-md-6 col-lg-4">
-      <label for="requestedMatch" class="fw-bold">Select Time:</label>
-      <select
-        id="requestedMatch"
-        class="form-control"
-        [(ngModel)]="requestedMatch"
-        (ngModelChange)="requestData($event)"
-      >
-        <option value="" disabled selected>Select a match</option>
-        @for (match of filteredMatches; track match) {
-          <option [value]="match.fixture_id">
-            {{ match.team1_name }}--{{ match.team2_name }}
-          </option>
-        }
-      </select>
-    </div>
-  </div>
-  <!-- <div class="row">
-  <div class="col-3">
-    <button (click)="showSix()">Show sixes</button>
-  </div>
-  <div class="col-3">
-    <button (click)="showFour()">Show fours</button>
-  </div>
-  <div class="col-3">
-    <button (click)="showCatch()">Show catches</button>
-  </div>
-  <div class="col-3">
-    <button (click)="showBowled()">Show bowled out</button>
-
-  </div>
-</div> -->
-  <!-- Event Filter -->
-  <div class="event-filter">
-    <select
-      class="event-select"
-      [(ngModel)]="selectedEventType"
-      (change)="onEventTypeChange()"
-    >
-      <option value="">All Events</option>
-      <option value="4">Four</option>
-      <option value="6">Six</option>
-      <option value="Caught">Catch</option>
-      <option value="Bowled">Bowled</option>
-    </select>
-  </div>
-  @if (showDiv) {
-    <div class="row justify-content-center mb-4">
-      <div class="row justify-content-center mt-5">
-        <div class="col-12 text-center mb-4">
-          <h2>Gallery</h2>
-        </div>
-        @for (delivery of deliveryDetails; track delivery) {
-          <div class="col-md-4 mb-4">
-            <div class="card shadow-sm">
-              <!-- Fixed-height image with object-fit to maintain aspect ratio -->
-              <img
-                [src]="'https://localhost:44321/' + delivery.imagepath"
-                alt="Delivery Image"
-                class="card-img"
-                style="height: 300px; object-fit: cover"
-              />
-              <!-- Overlay container with additional delivery meta data -->
-              <div
-                class="card-img-overlay d-flex flex-column justify-content-end p-0"
-              >
-                <div
-                  class="bg-dark bg-opacity-75 text-white p-3 rounded-bottom"
-                >
-                  <h5 class="card-title mb-1">
-                    Bowler: {{ delivery.BowlerName }}
-                  </h5>
-                  @if (delivery.score != 0) {
-                    <p class="mb-1">
-                      <strong>Score:</strong> {{ delivery.score }}
-                    </p>
-                  }
-                  <p class="mb-1">
-                    <strong>Over:</strong>
-                    {{ delivery.OverNumber + "." + delivery.BallNumber }}
-                  </p>
-                  @if (delivery.wicket != null) {
-                    <p class="mb-1">
-                      <strong>Wicket:</strong> {{ delivery.wicket }}
-                    </p>
-                  }
-                  @if (delivery.wicket == null) {
-                    <p class="mb-1">
-                      <strong>Striker:</strong> {{ delivery.StrikerName }}
-                    </p>
-                  }
-                  <!-- <p class="mb-1"><strong>Non-Striker:</strong> {{ delivery.NonStrikerName }}</p> -->
-                  @if (delivery.DismissedPlayerName != "Unknown") {
-                    <p class="mb-1">
-                      <strong>Dismissed:</strong>
-                      {{ delivery.DismissedPlayerName }}
-                    </p>
-                  }
-                  @if (delivery.FielderName != "Unknown") {
-                    <p class="mb-0">
-                      <strong>Fielder:</strong> {{ delivery.FielderName }}
-                    </p>
-                  }
-                </div>
-              </div>
-            </div>
-          </div>
-        }
-      </div>
-    </div>
+<div class="container mt-4 mb-3">
+  <h2 class="mb-4">Cricket Gallery</h2>
+  @if (!loading && matches.length === 0) {
+    <div class="alert alert-info">No cricket matches in the current session.</div>
   }
-
-  <!-- fileters -->
-  <div class="row justify-content-center mb-4">
-    <div class="row justify-content-center mt-5">
-      <div class="col-12 text-center mb-4">
-        <h2>Gallery</h2>
-      </div>
-      @for (delivery of filteredMatchEvents; track delivery) {
-        <div class="col-md-4 mb-4">
-          <div class="card shadow-sm">
-            <!-- Fixed-height image with object-fit to maintain aspect ratio -->
-            <img
-              [src]="'https://localhost:44321/' + delivery.imagepath"
-              alt="Delivery Image"
-              class="card-img"
-              style="height: 300px; object-fit: cover"
-            />
-            <!-- Overlay container with additional delivery meta data -->
-            <div
-              class="card-img-overlay d-flex flex-column justify-content-end p-0"
-            >
-              <div class="bg-dark bg-opacity-75 text-white p-3 rounded-bottom">
-                <h5 class="card-title mb-1">
-                  Bowler: {{ delivery.BowlerName }}
-                </h5>
-                @if (delivery.score != 0) {
-                  <p class="mb-1">
-                    <strong>Score:</strong> {{ delivery.score }}
-                  </p>
-                }
-                <p class="mb-1">
-                  <strong>Over:</strong>
-                  {{ delivery.OverNumber + "." + delivery.BallNumber }}
-                </p>
-                @if (delivery.wicket != null) {
-                  <p class="mb-1">
-                    <strong>Wicket:</strong> {{ delivery.wicket }}
-                  </p>
-                }
-                @if (delivery.wicket == null) {
-                  <p class="mb-1">
-                    <strong>Striker:</strong> {{ delivery.StrikerName }}
-                  </p>
-                }
-                <!-- <p class="mb-1"><strong>Non-Striker:</strong> {{ delivery.NonStrikerName }}</p> -->
-                @if (delivery.DismissedPlayerName != "Unknown") {
-                  <p class="mb-1">
-                    <strong>Dismissed:</strong>
-                    {{ delivery.DismissedPlayerName }}
-                  </p>
-                }
-                @if (delivery.FielderName != "Unknown") {
-                  <p class="mb-0">
-                    <strong>Fielder:</strong> {{ delivery.FielderName }}
-                  </p>
-                }
-              </div>
-            </div>
-          </div>
-        </div>
-      }
+  <div class="row justify-content-center g-3">
+    <div class="col-md-4">
+      <label for="timeSelect" class="fw-bold">Time</label>
+      <select id="timeSelect" class="form-select" [(ngModel)]="selectedTime" (ngModelChange)="onTimeChange()">
+        <option value="">All times</option>
+        @for (time of times; track time) {
+          <option [value]="time">{{ time | date: "medium" }}</option>
+        }
+      </select>
+    </div>
+    <div class="col-md-4">
+      <label for="matchSelect" class="fw-bold">Match</label>
+      <select id="matchSelect" class="form-select" [(ngModel)]="selectedMatch" (ngModelChange)="loadPictures()">
+        <option [ngValue]="null">Select a match</option>
+        @for (match of matchesAtTime; track match.fixture_id) {
+          <option [ngValue]="match.fixture_id">{{ match.team1_name }} vs {{ match.team2_name }}</option>
+        }
+      </select>
+    </div>
+    <div class="col-md-4">
+      <label for="eventSelect" class="fw-bold">Event</label>
+      <select id="eventSelect" class="form-select" [(ngModel)]="selectedEventType">
+        <option value="">All Events</option>
+        <option value="4">Four</option>
+        <option value="6">Six</option>
+        <option value="Caught">Catch</option>
+        <option value="Bowled">Bowled</option>
+      </select>
     </div>
   </div>
+  @if (selectedMatch) {
+    <app-delivery-gallery [deliveries]="filteredDeliveries" />
+  }
 </div>

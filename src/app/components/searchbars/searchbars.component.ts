@@ -1,5 +1,6 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { SessionperformanceService } from '../../service/sessionperformance.service';
+import { errorText } from '../../shared/helpers';
 import { ToastrService } from 'ngx-toastr';
 import { timeout, TimeoutError } from 'rxjs';
 
@@ -19,6 +20,7 @@ export class SearchbarsComponent {
   constructor(private sessionPerformance: SessionperformanceService) {}
 
   searchMyData(searchTerm: string, searchType: number) {
+    searchTerm = searchTerm.trim();
     if (!searchTerm) {
       this.errorMessage = 'Please enter a valid registration number';
       return;
@@ -42,7 +44,6 @@ export class SearchbarsComponent {
       next: (data) => {
         if (searchType === 1) this.firstSearchResult = data;
         else this.secondSearchResult = data;
-        console.log(this.secondSearchResult);
 
         this.loading = false;
       },
@@ -52,10 +53,9 @@ export class SearchbarsComponent {
             'No data found within 10 seconds. Please try again.';
         } else {
           this.errorMessage =
-            err.error?.Message || 'Failed to fetch data. Please try again.';
+            errorText(err, 'The data could not be loaded.');
         }
         this.loading = false;
-        console.error('Search Error:', err);
       },
     });
   }
@@ -67,8 +67,8 @@ export class SearchbarsComponent {
 
   // Returns an array of matches filtered by the given sport
   getMatchesBySport(sportName: string): any[] {
-    return this.secondSearchResult.filter(
-      (item) => item.SportName === sportName,
+    return (this.secondSearchResult ?? []).filter(
+      (item: any) => item.SportName === sportName,
     );
   }
 
