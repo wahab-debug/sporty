@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { environment } from '../../environments/environment.development';
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
@@ -15,8 +15,8 @@ export class TeamService {
     return this.http.get(this.url+'getteams');
   }
   //return teams based on event managers
-  AllTeamsByEM(inputData:any){
-    return this.http.get(this.url+'AllTeamsByEM?emRegNo='+inputData);
+  AllTeamsByEM(){
+    return this.http.get(this.url+'AllTeamsByEM');
   }
   //get team by ID
   getByTeamId(id:any){
@@ -34,15 +34,15 @@ export class TeamService {
     return this.http.post(this.url+'updateTeam/?id='+id, inputdata);
   }
   //return allowed number of teams in session
-  allowedTeams(inputData:any){
-    return this.http.get(this.url+'allowedTeams?userId='+inputData)
+  allowedTeams(){
+    return this.http.get(this.url+'allowedTeams')
   }
   //return team names adn ids of teams of playing fixture
   playingTeams(id:number){
     return this.http.get(this.url+'playingTeams?fixtureId='+id);
   }
-  getUserAppliedTeams(t:any){
-    return this.http.get(this.url+'getUserAppliedTeams?userId='+t);
+  getUserAppliedTeams(){
+    return this.http.get(this.url+'getUserAppliedTeams');
   }
 
 }

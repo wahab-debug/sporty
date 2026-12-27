@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { environment } from '../../environments/environment.development';
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
@@ -15,10 +15,10 @@ export class SessionperformanceService {
     return this.http.get(this.url+'sessionGistforAdmin?sessionId='+sessionId)
   }
   Getplayerrunsbybymatches(inputData:string){
-    return this.http.get(this.url+'Getplayerrunsbybymatches?regNo='+inputData+'&sessionId=3');
+    return this.http.get(this.url+'Getplayerrunsbybymatches?regNo='+encodeURIComponent(inputData));
   }
   //return search query data
   GetUserTeams(inputData:string){
-    return this.http.get(this.url+'GetUserTeams?regNo='+inputData);
+    return this.http.get(this.url+'GetUserTeams?regNo='+encodeURIComponent(inputData));
   }
 }

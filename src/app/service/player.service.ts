@@ -1,33 +1,28 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { environment } from '../../environments/environment.development';
-import { Observable } from 'rxjs';
+import { environment } from '../../environments/environment';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class PlayerService {
+  private readonly url = environment.apiBaseUrl + 'player/';
 
-  constructor(private http: HttpClient) { }
-  url = environment.apiBaseUrl+'player/';
-  //player related functions
+  constructor(private http: HttpClient) {}
 
   //get all players from a team
-  getTeamPlayers(id : any){
-    return this.http.get(this.url+'getTeamPlayers/?teamid='+id);
-  }
- 
-  //get all students filter by semester number
-  getStudentofSem(descip:any,inputData:any, section:any, gender:any){
-    return this.http.get(this.url+'studentList?semsec='+inputData+'&sec='+section+'&descip='+descip+'&Gender='+gender)
-  }
-  //add players in team with team name
-  addPlayersinTeam(inputData:any, teamName:any){
-    return this.http.post(this.url+'addPlayer/'+teamName,inputData)
-  }
-  //get team players based on team name from latest session
-  getPlayerByTeamName(teamName:any){
-    return this.http.get(this.url+"getPlayerByTeamName?teamName="+teamName)
+  getTeamPlayers(teamId: number | string) {
+    return this.http.get<any[]>(this.url + 'getTeamPlayers?teamid=' + teamId);
   }
 
+  //get all students of a class; an empty gender returns everybody
+  getStudentofSem(descip: string, semester: string | number, sec: string, Gender: string) {
+    return this.http.get<any[]>(this.url + 'studentList', {
+      params: { semsec: semester, sec, descip, Gender },
+    });
+  }
+
+  addPlayersinTeam(regNumbers: string[], teamId: number) {
+    return this.http.post(this.url + 'addPlayer?teamId=' + teamId, regNumbers);
+  }
 }
