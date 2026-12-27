@@ -1,27 +1,20 @@
 <div class="container my-5">
   <h3 class="text-center mb-4">Match Scoring : {{ sport }}</h3>
-
-  @if (sportType === "Cricket") {
-    <div>
-      <app-sc-cricket [cricketScore]="cricketscore"></app-sc-cricket>
-    </div>
+  @if (error) {
+    <div class="alert alert-warning">{{ error }}</div>
   }
-
-  @if (sportType === "goalbase") {
-    <div>
-      <app-sc-goalbase [goalBase]="goalbase"></app-sc-goalbase>
-    </div>
-  }
-
-  @if (sportType === "pointbase") {
-    <div>
-      <app-sc-pointbase [pointBase]="pointbase"></app-sc-pointbase>
-    </div>
-  }
-
-  @if (sportType === "turnbase") {
-    <div>
-      <app-sc-turnbase [turnBase]="turnbase"></app-sc-turnbase>
-    </div>
+  @switch (sportType) {
+    @case ("Cricket") {
+      <app-sc-cricket />
+    }
+    @case ("goalbase") {
+      <app-sc-goalbase />
+    }
+    @case ("pointbase") {
+      <app-sc-pointbase />
+    }
+    @case ("turnbase") {
+      <app-sc-turnbase />
+    }
   }
 </div>

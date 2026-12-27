@@ -1,219 +1,44 @@
-<!-- sc-goalbase.component.html -->
 <div class="container mt-4">
-  <!-- Scoring Section -->
   <div class="card mb-4 shadow">
     <div class="card-body">
-      @if (playingTeams.length > 0) {
-        <div class="row g-3">
-          <!-- Team 1 Scoring -->
+      <div class="row g-3">
+        @for (team of teams; track team.teamid; let i = $index) {
           <div class="col-md-6">
             <div class="team-card">
-              <h5>{{ playingTeams[0].Tname }}</h5>
-              <div class="mb-3">
-                <label class="form-label">Goals Scored</label>
-                <div class="input-group">
-                  <button
-                    class="btn btn-outline-secondary"
-                    (click)="adjustGoals(0, -1)"
-                  >
-                    -
-                  </button>
-                  <input
-                    type="number"
-                    class="form-control text-center"
-                    [(ngModel)]="goals[0]"
-                    min="0"
-                  />
-                  <button
-                    class="btn btn-outline-secondary"
-                    (click)="adjustGoals(0, 1)"
-                  >
-                    +
-                  </button>
-                </div>
+              <h5>{{ team.Tname }}</h5>
+              <label class="form-label" [for]="'goals' + i">Goals Scored</label>
+              <div class="input-group mb-3">
+                <button type="button" class="btn btn-outline-secondary" (click)="adjustGoals(i, -1)">-</button>
+                <input
+                  type="number"
+                  class="form-control text-center"
+                  [id]="'goals' + i"
+                  [(ngModel)]="goals[i]"
+                  min="0"
+                />
+                <button type="button" class="btn btn-outline-secondary" (click)="adjustGoals(i, 1)">+</button>
               </div>
-              <button
-                class="btn btn-success"
-                (click)="updateScore(playingTeams[0].Tname, goals[0])"
-              >
+              <button type="button" class="btn btn-success" [disabled]="saving" (click)="updateScore(i)">
                 Update Goals
               </button>
             </div>
           </div>
-          <!-- Team 2 Scoring -->
-          <div class="col-md-6">
-            <div class="team-card">
-              <h5>{{ playingTeams[1].Tname }}</h5>
-              <div class="mb-3">
-                <label class="form-label">Goals Scored</label>
-                <div class="input-group">
-                  <button
-                    class="btn btn-outline-secondary"
-                    (click)="adjustGoals(1, -1)"
-                  >
-                    -
-                  </button>
-                  <input
-                    type="number"
-                    class="form-control text-center"
-                    [(ngModel)]="goals[1]"
-                    min="0"
-                  />
-                  <button
-                    class="btn btn-outline-secondary"
-                    (click)="adjustGoals(1, 1)"
-                  >
-                    +
-                  </button>
-                </div>
-              </div>
-              <button
-                class="btn btn-success"
-                (click)="updateScore(playingTeams[1].Tname, goals[1])"
-              >
-                Update Goals
-              </button>
-            </div>
-          </div>
-        </div>
-      }
-      @if (playingTeams.length === 0) {
-        <div class="text-center">
-          <div class="spinner-border text-primary" role="status"></div>
-          <p class="mt-2">Loading teams...</p>
-        </div>
-      }
+        } @empty {
+          <p>Loading teams...</p>
+        }
+      </div>
     </div>
   </div>
 
-  <!-- Match Events Section -->
-  <div class="card shadow">
-    <div class="card-body">
-      <form #eventForm="ngForm" (ngSubmit)="addEvent()">
-        <div class="row g-3">
-          <div class="col-md-4">
-            <label class="form-label">Event Type</label>
-            <select
-              class="form-select"
-              [(ngModel)]="eventData.event_type"
-              name="eventType"
-              required
-            >
-              <option value="">Select Event</option>
-              <option value="Goal">Goal ⚽</option>
-              <option value="Foul">Foul 🟥</option>
-              <option value="Penalty">Penalty ⚖️</option>
-              <option value="Save">Save 🧤</option>
-              <option value="Assist">Assist 🎯</option>
-            </select>
-          </div>
+  <app-event-form
+    [fixtureId]="fixtureId"
+    [teams]="teams"
+    [eventTypes]="eventTypes"
+    playerLabel="Main player"
+    secondaryLabel="Assisting player (optional)"
+  />
 
-          <div class="col-md-4">
-            <label class="form-label">Event Image</label>
-            <input
-              type="file"
-              class="form-control"
-              (change)="onEventImageSelected($event)"
-              accept="image/*"
-              multiple
-            />
-            <small class="text-muted">Max 3 images per event</small>
-          </div>
-
-          <div class="col-12">
-            <label class="form-label">Commentary</label>
-            <textarea
-              class="form-control"
-              rows="2"
-              [(ngModel)]="eventData.event_description"
-              name="description"
-              placeholder="Describe the event..."
-            ></textarea>
-          </div>
-
-          <!-- Player Selection -->
-          <div class="col-md-6">
-            <label class="form-label">Main Player</label>
-            <div class="mb-2">
-              @for (team of playingTeams; track team) {
-                <div class="form-check form-check-inline">
-                  <input
-                    class="form-check-input"
-                    type="radio"
-                    name="playerTeam"
-                    [id]="'playerTeam' + team.teamid"
-                    [value]="team.teamid"
-                    [(ngModel)]="selectedPlayerTeamId"
-                  />
-                  <label
-                    class="form-check-label"
-                    [for]="'playerTeam' + team.teamid"
-                  >
-                    {{ team.Tname }}
-                  </label>
-                </div>
-              }
-            </div>
-            <select
-              class="form-select"
-              [(ngModel)]="eventData.player_id"
-              name="playerId"
-              [disabled]="!selectedPlayerTeamId"
-              required
-            >
-              <option value="">Select Player</option>
-              @for (player of selectedTeamPlayers; track player) {
-                <option [value]="player.playerId">
-                  {{ player.playerName }} ({{ player.reg_no }})
-                </option>
-              }
-            </select>
-          </div>
-
-          <!-- Assist Selection -->
-          <div class="col-md-6">
-            <label class="form-label">Assisting Player</label>
-            <select
-              class="form-select"
-              [(ngModel)]="eventData.assist_player_id"
-              name="assistPlayerId"
-              [disabled]="!selectedPlayerTeamId"
-            >
-              <option value="">Select Assist</option>
-              @for (player of selectedTeamPlayers; track player) {
-                <option [value]="player.playerId">
-                  {{ player.playerName }} ({{ player.reg_no }})
-                </option>
-              }
-            </select>
-          </div>
-
-          <div class="col-12">
-            <button
-              type="submit"
-              class="btn btn-primary"
-              [disabled]="eventForm.invalid || addingEvent"
-            >
-              <i class="bi bi-save"></i>
-              {{ addingEvent ? "Saving..." : "Save Event" }}
-            </button>
-          </div>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- End Match Button -->
-  <div class="row mt-4">
-    <div class="col-12 text-center">
-      <button
-        class="btn btn-danger btn-lg"
-        (click)="endMatch()"
-        [disabled]="endingMatch"
-      >
-        <i class="bi bi-whistle"></i>
-        {{ endingMatch ? "Ending Match..." : "Blow Final Whistle" }}
-      </button>
-    </div>
+  <div class="mt-4">
+    <app-end-match [teams]="teams" [end]="end" (ended)="showResult()" />
   </div>
 </div>
