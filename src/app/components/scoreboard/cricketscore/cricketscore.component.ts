@@ -1,20 +1,14 @@
-import {
-  Component,
-  Input,
-  OnInit,
-  ChangeDetectionStrategy,
-} from '@angular/core';
-import { CricketspecialService } from '../../../service/cricketspecial.service';
+import { ChangeDetectionStrategy, Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
+import { ToastrService } from 'ngx-toastr';
+import { CricketspecialService } from '../../../service/cricketspecial.service';
+import { errorText } from '../../../shared/helpers';
 
-interface Extras {
-  noBalls: number;
-  wides: number;
-  totalExtras: number;
-}
-
-interface ApiResponse {
-  extras: Extras;
+interface InningsCard {
+  name: string;
+  total: { runs: number; wickets: number; overs: string } | null;
+  batting: any[];
+  bowling: any[];
 }
 
 @Component({
@@ -24,36 +18,41 @@ interface ApiResponse {
   changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
-export class CricketscoreComponent implements OnInit {
-  extras: Extras = { noBalls: 0, wides: 0, totalExtras: 0 };
-  ApiResponse: any = {
-    PlayersScore: {},
-    RunwithExtra: {},
-    bowlingStats: [],
-    winnerId: null,
-  };
-  matchId: number = 0;
-  @Input() showPerballUpdate: boolean = true;
-  loadMoreClicked: boolean = false;
+export class CricketscoreComponent implements OnInit, OnDestroy {
+  @Input() showPerballUpdate = true;
+  teams: InningsCard[] = [];
+  showGallery = false;
+  private timer?: ReturnType<typeof setInterval>;
 
   constructor(
     private cricketService: CricketspecialService,
     private route: ActivatedRoute,
+    private toastr: ToastrService,
   ) {}
 
   ngOnInit(): void {
-    this.getMatchDetails();
+    this.load(true);
+    this.timer = setInterval(() => this.load(false), 30000);
   }
 
-  // Fetch match details including venue, teams, and extras
-  getMatchDetails(): void {
-    this.matchId = Number(this.route.snapshot.paramMap.get('id'));
-    this.cricketService.getMatchScore(this.matchId).subscribe((response) => {
-      this.ApiResponse = response;
-    });
+  ngOnDestroy(): void {
+    clearInterval(this.timer);
   }
-  getImages() {}
-  loadMore(): void {
-    this.loadMoreClicked = true; // This will load the app-motm component
+
+  private load(showErrors: boolean): void {
+    const matchId = Number(this.route.snapshot.paramMap.get('id'));
+    this.cricketService.getMatchScore(matchId).subscribe({
+      next: (res: any) => {
+        this.teams = [1, 2].map((n) => ({
+          name: res[`team${n}Name`] ?? res.RunwithExtra[`team${n}Total`][0]?.teamName ?? `Team ${n}`,
+          total: res.RunwithExtra[`team${n}Total`][0] ?? null,
+          batting: res.PlayersScore[`team${n}Score`],
+          bowling: res.bowlingStats[`team${n}Stats`],
+        }));
+      },
+      error: (err) => {
+        if (showErrors) this.toastr.error(errorText(err, 'The score could not be loaded.'));
+      },
+    });
   }
 }

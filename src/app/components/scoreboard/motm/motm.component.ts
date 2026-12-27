@@ -1,6 +1,8 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { CricketspecialService } from '../../../service/cricketspecial.service';
+import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
+import { ToastrService } from 'ngx-toastr';
+import { CricketspecialService } from '../../../service/cricketspecial.service';
+import { errorText, serverImage } from '../../../shared/helpers';
 
 @Component({
   selector: 'app-motm',
@@ -10,54 +12,25 @@ import { ActivatedRoute } from '@angular/router';
   standalone: false,
 })
 export class MotmComponent implements OnInit {
-  playerDetails: any;
-  deliveryDetails: any;
-  motmImage: string;
+  image = '';
+  player: any = null;
+  deliveries: any[] = [];
 
   constructor(
-    private cricketScroring: CricketspecialService,
+    private cricketService: CricketspecialService,
     private activatedRoute: ActivatedRoute,
+    private toastr: ToastrService,
   ) {}
 
   ngOnInit() {
-    // Get the fixtureId from route params (assuming 'id' is passed as the param)
     const fixtureId = Number(this.activatedRoute.snapshot.paramMap.get('id'));
-
-    // Fetching Player of the Match Image (motmImagePath)
-    this.cricketScroring
-      .GetImagePath(fixtureId)
-      .subscribe((data: MotmResponse) => {
-        if (data && data.MOMimagepath) {
-          this.motmImage = data.MOMimagepath;
-          this.playerDetails = data.playerDetails;
-          this.deliveryDetails = data.Deliveryimages;
-        }
-      });
+    this.cricketService.GetImagePath(fixtureId).subscribe({
+      next: (data: any) => {
+        this.image = serverImage(data.MOMimagepath);
+        this.player = Array.isArray(data.playerDetails) ? data.playerDetails[0] : data.playerDetails;
+        this.deliveries = data.Deliveryimages;
+      },
+      error: (err) => this.toastr.error(errorText(err, 'The pictures could not be loaded.')),
+    });
   }
-}
-
-interface MotmResponse {
-  MOMimagepath: string;
-  playerDetails: {
-    studentreg: string;
-    name: string;
-    section: string;
-    semno: number;
-    discipline: string;
-    runsscored: number;
-    wickets_taken: number;
-  };
-  Deliveryimages: Array<{
-    imagepath: string;
-    deliveriesid: number;
-    score: string;
-    wicket: string;
-    StrikerName: string;
-    NonStrikerName: string;
-    BowlerName: string;
-    DismissedPlayerName: string;
-    FielderName: string;
-    OverNumber: number;
-    BallNumber: number;
-  }>;
 }

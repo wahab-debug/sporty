@@ -1,113 +1,57 @@
 <div class="container mt-4">
-  <!-- Match Info Section -->
+  <!-- Score of both teams -->
   <div class="card mb-4 shadow-sm">
-    <div class="card-body text-center">
-      <h4 class="card-title">
-        {{ ApiResponse.RunwithExtra?.team1Total[0]?.teamName }}
-        {{
-          ApiResponse.RunwithExtra?.team1Total?.length > 0
-            ? ApiResponse.RunwithExtra.team1Total[0]?.teamName
-            : "No Data"
-        }}
-        <span class="text-muted mx-2">vs</span>
-        {{ ApiResponse.RunwithExtra?.team2Total[0]?.teamName }}
-      </h4>
-      <p class="card-text">
-        <strong>Total Score:</strong>
-        <span>
-          {{ ApiResponse.RunwithExtra?.team1Total[0]?.teamName }}
-          ({{ ApiResponse.RunwithExtra?.team1Total[0]?.runs }})
-        </span>
-        <span class="mx-2">vs</span>
-        <span>
-          {{ ApiResponse.RunwithExtra?.team2Total[0]?.teamName }}
-          ({{ ApiResponse.RunwithExtra?.team2Total[0]?.runs }})
-        </span>
-      </p>
+    <div class="card-body d-flex justify-content-center align-items-center gap-4">
+      @for (team of teams; track $index; let first = $first) {
+        <div>
+          <h4 class="card-title mb-1">{{ team.name }}</h4>
+          @if (team.total) {
+            <strong>{{ team.total.runs }}/{{ team.total.wickets }}</strong> ({{ team.total.overs }} overs)
+          } @else {
+            <span class="text-muted">Yet to bat</span>
+          }
+        </div>
+        @if (first) {
+          <span class="text-muted">vs</span>
+        }
+      } @empty {
+        <span>Loading score...</span>
+      }
     </div>
   </div>
 
-  <!-- Scorecard & Bowler Stats Section -->
   <div class="row">
-    <!-- Team 1 Scorecard -->
-    <div class="col-lg-6 mb-4">
-      <div class="card shadow-sm">
-        <div class="card-header bg-primary text-white">
-          <h5 class="mb-0">
-            {{ ApiResponse.RunwithExtra?.team1Total[0]?.teamName }} - Scorecard
-          </h5>
-        </div>
-        <div class="card-body p-0">
+    @for (team of teams; track $index; let first = $first) {
+      <div class="col-lg-6 mb-4">
+        <div class="card shadow-sm mb-4">
+          <div class="card-header text-white" [class.bg-primary]="first" [class.bg-success]="!first">
+            <h5 class="mb-0">{{ team.name }} - Batting</h5>
+          </div>
           <table class="table table-striped mb-0">
-            <thead class="thead-light">
+            <thead>
               <tr>
                 <th>Batsman</th>
                 <th>Runs</th>
+                <th>Balls</th>
               </tr>
             </thead>
             <tbody>
-              @for (
-                batsman of ApiResponse.PlayersScore.team1Score;
-                track batsman
-              ) {
+              @for (batsman of team.batting; track batsman.striker_id) {
                 <tr>
                   <td>{{ batsman.Batsman }}</td>
                   <td>{{ batsman.runs }}</td>
+                  <td>{{ batsman.balls }}</td>
                 </tr>
               }
             </tbody>
           </table>
         </div>
-      </div>
-    </div>
-
-    <!-- Team 2 Scorecard -->
-    <div class="col-lg-6 mb-4">
-      <div class="card shadow-sm">
-        <div class="card-header bg-success text-white">
-          <h5 class="mb-0">
-            {{ ApiResponse.RunwithExtra?.team2Total[0]?.teamName }} - Scorecard
-          </h5>
-        </div>
-        <div class="card-body p-0">
+        <div class="card shadow-sm">
+          <div class="card-header" [class.bg-warning]="first" [class.bg-danger]="!first" [class.text-white]="!first">
+            <h5 class="mb-0">{{ team.name }} - Bowling</h5>
+          </div>
           <table class="table table-striped mb-0">
-            <thead class="thead-light">
-              <tr>
-                <th>Batsman</th>
-                <th>Runs</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (
-                batsman of ApiResponse.PlayersScore.team2Score;
-                track batsman
-              ) {
-                <tr>
-                  <td>{{ batsman.Batsman }}</td>
-                  <td>{{ batsman.runs }}</td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Bowler Stats Section -->
-  <div class="row">
-    <!-- Team 1 Bowler Stats -->
-    <div class="col-lg-6 mb-4">
-      <div class="card shadow-sm">
-        <div class="card-header bg-warning text-dark">
-          <h5 class="mb-0">
-            {{ ApiResponse.RunwithExtra?.team1Total[0]?.teamName }} - Bowler
-            Stats
-          </h5>
-        </div>
-        <div class="card-body p-0">
-          <table class="table table-striped mb-0">
-            <thead class="thead-light">
+            <thead>
               <tr>
                 <th>Bowler</th>
                 <th>Overs</th>
@@ -116,10 +60,7 @@
               </tr>
             </thead>
             <tbody>
-              @for (
-                bowler of ApiResponse.bowlingStats.team1Stats;
-                track bowler
-              ) {
+              @for (bowler of team.bowling; track bowler.player_id) {
                 <tr>
                   <td>{{ bowler.player_name }}</td>
                   <td>{{ bowler.overs }}</td>
@@ -131,61 +72,14 @@
           </table>
         </div>
       </div>
-    </div>
-
-    <!-- Team 2 Bowler Stats -->
-    <div class="col-lg-6 mb-4">
-      <div class="card shadow-sm">
-        <div class="card-header bg-danger text-white">
-          <h5 class="mb-0">
-            {{ ApiResponse.RunwithExtra?.team2Total[0]?.teamName }} - Bowler
-            Stats
-          </h5>
-        </div>
-        <div class="card-body p-0">
-          <table class="table table-striped mb-0">
-            <thead class="thead-light">
-              <tr>
-                <th>Bowler</th>
-                <th>Overs</th>
-                <th>Runs</th>
-                <th>Wickets</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (
-                bowler of ApiResponse.bowlingStats.team2Stats;
-                track bowler
-              ) {
-                <tr>
-                  <td>{{ bowler.player_name }}</td>
-                  <td>{{ bowler.overs }}</td>
-                  <td>{{ bowler.runs_conceeded }}</td>
-                  <td>{{ bowler.wickets_taken }}</td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
+    }
   </div>
 </div>
-
 @if (showPerballUpdate) {
   <app-perballupdate></app-perballupdate>
 }
-@if (loadMoreClicked) {
+@if (showGallery) {
   <app-motm></app-motm>
+} @else {
+  <button type="button" (click)="showGallery = true" class="btn btn-primary mt-4">Gallery</button>
 }
-
-<!-- Load More Button -->
-<button (click)="loadMore()" class="btn btn-primary mt-4">Gallery</button>
-<!-- Extras Section -->
-<!-- <div class="row">
-<div class="col-md-12">
-  <h4>Extras</h4>
-  <p><strong>No Balls:</strong> {{ extras.noBalls }} | <strong>Wides:</strong> {{ extras.wides }}</p>
-  <p><strong>Total Extras:</strong> {{ extras.totalExtras }}</p>
-</div>
-</div> -->
