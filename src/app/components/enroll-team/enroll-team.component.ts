@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { AuthService } from '../../service/auth.service';
@@ -37,7 +37,7 @@ export class EnrollTeamComponent implements OnInit {
   step: 'team' | 'players' = 'team';
   saving = false;
   private gender = '';
-  private readonly captain = sessionStorage.getItem('registration_no') ?? '';
+  private readonly captain = inject(AuthService).registrationNo;
 
   constructor(
     private playerService: PlayerService,
@@ -93,6 +93,8 @@ export class EnrollTeamComponent implements OnInit {
     if (problem) {
       this.toastr.warning(problem);
       input.value = '';
+    } finally {
+      this.saving = false;
     }
     this.team.image_path = file && !problem ? await readAsDataUrl(file) : '';
   }

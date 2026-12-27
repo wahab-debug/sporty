@@ -4,7 +4,6 @@ import { tap } from 'rxjs';
 import { environment } from '../../environments/environment';
 
 export interface LoginResponse {
-  token: string;
   id: number;
   name: string;
   registration_no: string;
@@ -16,30 +15,37 @@ export interface LoginResponse {
 })
 export class AuthService {
   private readonly url = environment.apiBaseUrl + 'user/';
-  private static readonly keys = ['token', 'id', 'name', 'registration_no', 'role'] as const;
+  private static readonly keys = ['id', 'name', 'registration_no', 'role'] as const;
 
   constructor(private http: HttpClient) {}
 
   login(registration_no: string, password: string) {
     return this.http
       .post<LoginResponse>(this.url + 'login', { registration_no, password })
-      .pipe(tap((user) => AuthService.keys.forEach((key) => sessionStorage.setItem(key, String(user[key])))));
+      .pipe(tap((user) => AuthService.keys.forEach((key) => localStorage.setItem(key, String(user[key])))));
   }
 
+  /** Also asks the server to remove the login cookie. */
   logout() {
-    AuthService.keys.forEach((key) => sessionStorage.removeItem(key));
+    if (!this.isLoggedIn()) return;
+    this.forget();
+    this.http.post(this.url + 'logout', null).subscribe({ error: () => {} });
   }
 
-  get token(): string | null {
-    return sessionStorage.getItem('token');
+  forget() {
+    AuthService.keys.forEach((key) => localStorage.removeItem(key));
+  }
+
+  get registrationNo(): string {
+    return localStorage.getItem('registration_no') ?? '';
   }
 
   isLoggedIn(): boolean {
-    return !!this.token;
+    return !!localStorage.getItem('role');
   }
 
   getUserRole(): string {
-    return this.isLoggedIn() ? (sessionStorage.getItem('role') ?? '') : '';
+    return this.isLoggedIn() ? (localStorage.getItem('role') ?? '') : '';
   }
 
   getAllUsers() {

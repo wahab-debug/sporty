@@ -8,7 +8,7 @@ import { RouterModule } from '@angular/router';
 
 describe('AppComponent', () => {
   beforeEach(() => {
-    sessionStorage.clear();
+    localStorage.clear();
     TestBed.configureTestingModule({
       imports: [RouterModule],
       declarations: [AppComponent, NavbarComponent],
@@ -18,8 +18,7 @@ describe('AppComponent', () => {
 
   const linksFor = (role?: string): string[] => {
     if (role) {
-      sessionStorage.setItem('token', 'x');
-      sessionStorage.setItem('role', role);
+      localStorage.setItem('role', role);
     }
     const fixture = TestBed.createComponent(AppComponent);
     fixture.detectChanges();

@@ -1,0 +1,14 @@
+{
+  "/api": {
+    "target": "https://localhost:44321",
+    "secure": false
+  },
+  "/uploads": {
+    "target": "https://localhost:44321",
+    "secure": false
+  },
+  "/Resources": {
+    "target": "https://localhost:44321",
+    "secure": false
+  }
+}

@@ -84,7 +84,8 @@
               "buildTarget": "sporty:build:production"
             },
             "development": {
-              "buildTarget": "sporty:build:development"
+              "buildTarget": "sporty:build:development",
+              "proxyConfig": "proxy.conf.json"
             }
           },
           "defaultConfiguration": "development"

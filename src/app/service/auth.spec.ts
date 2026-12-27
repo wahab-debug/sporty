@@ -14,7 +14,7 @@ describe('login', () => {
   const warning = jasmine.createSpy('warning');
 
   beforeEach(() => {
-    sessionStorage.clear();
+    localStorage.clear();
     TestBed.configureTestingModule({
       providers: [
         provideRouter([{ path: 'login', children: [] }]),
@@ -33,31 +33,35 @@ describe('login', () => {
     auth.login('2021-Arid-0001', 'password').subscribe();
     http
       .expectOne(environment.apiBaseUrl + 'user/login')
-      .flush({ token: 'abc', id: 1, name: 'A', registration_no: '2021-Arid-0001', role });
+      .flush({ id: 1, name: 'A', registration_no: '2021-Arid-0001', role });
   };
   const canOpen = (...roles: string[]) =>
     TestBed.runInInjectionContext(() =>
       requireLogin(...roles)({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot),
     );
 
-  it('sends the token to our API only', () => {
+  it('lets the browser send the login cookie to our API only', () => {
     login('User');
     TestBed.inject(HttpClient).get(environment.apiBaseUrl + 'team/getUserAppliedTeams').subscribe();
     TestBed.inject(HttpClient).get('https://other.example/api').subscribe();
     const own = http.expectOne(environment.apiBaseUrl + 'team/getUserAppliedTeams');
-    expect(own.request.headers.get('Authorization')).toBe('Bearer abc');
-    expect(http.expectOne('https://other.example/api').request.headers.has('Authorization')).toBeFalse();
+    expect(own.request.withCredentials).toBeTrue();
+    expect(own.request.headers.has('X-Requested-With')).toBeTrue();
+    const other = http.expectOne('https://other.example/api').request;
+    expect(other.withCredentials).toBeFalse();
+    expect(other.headers.has('X-Requested-With')).toBeFalse();
   });
 
   it('never keeps the password and forgets everything on logout', () => {
     login('Admin');
-    expect(JSON.stringify(sessionStorage)).not.toContain('password');
+    expect(JSON.stringify(localStorage)).not.toContain('password');
     auth.logout();
-    expect(sessionStorage.length).toBe(0);
+    http.expectOne(environment.apiBaseUrl + 'user/logout');
+    expect(localStorage.length).toBe(0);
     expect(auth.isLoggedIn()).toBeFalse();
   });
 
-  it('logs out when the server no longer accepts the token', () => {
+  it('logs out when the server no longer accepts the login', () => {
     login('User');
     TestBed.inject(HttpClient).get(environment.apiBaseUrl + 'x').subscribe({ error: () => {} });
     http.expectOne(environment.apiBaseUrl + 'x').flush(null, { status: 401, statusText: 'Unauthorized' });
