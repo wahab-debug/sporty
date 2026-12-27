@@ -1,8 +1,13 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
-import { TeamService } from '../../../service/team.service';
+import { forkJoin } from 'rxjs';
+import { AuthService } from '../../../service/auth.service';
+import { EventService } from '../../../service/event.service';
 import { ScheduleService } from '../../../service/schedule.service';
+import { TeamService } from '../../../service/team.service';
+import { errorText } from '../../../shared/helpers';
+import { knockoutRounds, MATCH_TYPES } from '../bracket';
 
 @Component({
   selector: 'app-create-schedule',
@@ -12,97 +17,81 @@ import { ScheduleService } from '../../../service/schedule.service';
   standalone: false,
 })
 export class CreateScheduleComponent implements OnInit {
-  constructor(
-    private service: TeamService,
-    private toastr: ToastrService,
-    private redirect: Router,
-    private scheduleService: ScheduleService,
-  ) {}
-  ngOnInit(): void {
-    this.loadAvailableTeams();
-    this.getTeamCount().then(() => {
-      this.generateMatches();
-    });
-  }
-  teamList: [] = [];
+  readonly matchTypes = MATCH_TYPES;
+  sport = '';
+  sessionSportId: number | null = null;
+  teamList: any[] = [];
   matches: any[] = [];
-  totalTeams: number = 8;
+  autoVenue = '';
+  autoStart = '';
+  saving = false;
+  error = '';
 
-  // Method to generate matches based on total number of teams
-  generateMatches() {
-    this.matches = [];
-    this.totalTeams;
-    const numberOfMatches = this.totalTeams - 1;
+  constructor(
+    private teamService: TeamService,
+    private toastr: ToastrService,
+    private router: Router,
+    private scheduleService: ScheduleService,
+    private authService: AuthService,
+    private eventService: EventService,
+  ) {}
 
-    for (let i = 0; i < numberOfMatches; i++) {
-      let matchType = 'league'; // Default match type for most matches
-
-      // Assign match types for the last 3 matches
-      if (i === numberOfMatches - 1) {
-        matchType = 'final'; // Last match becomes "final"
-      } else if (i === numberOfMatches - 2 || i === numberOfMatches - 3) {
-        matchType = 'semi'; // Second last and third last become "semi final"
-      }
-
-      // Push the match to the array with the determined match type
-      this.matches.push({
-        team1_id: '',
-        team2_id: '',
-        matchDate: '',
-        venue: '',
-        match_type: matchType, // Set the correct match type
-        winner_id: null, // Default winner_id
-      });
-    }
-  }
-  //fill dropdown values for teams to make schedule
-  loadAvailableTeams() {
-    const reg = sessionStorage.getItem('registration_no');
-    this.service.AllTeamsByEM(reg).subscribe({
-      next: (res) => {
-        this.teamList = res as any;
+  ngOnInit(): void {
+    forkJoin({
+      sport: this.authService.getEmSport(),
+      games: this.eventService.getSportBySession(),
+      teams: this.teamService.AllTeamsByEM(),
+      allowed: this.teamService.allowedTeams(),
+    }).subscribe({
+      next: ({ sport, games, teams, allowed }) => {
+        this.sport = sport;
+        this.sessionSportId = (games as any[]).find((game) => game.game === sport)?.sessionsportid ?? null;
+        this.teamList = (teams as any[]).filter((team) => team.status === 1);
+        knockoutRounds(allowed as number).forEach((round) => this.addMatch(round));
+        if (this.matches.length === 0) this.addMatch('league');
       },
-      error: (err) => {
-        this.toastr.warning(err);
-      },
+      error: (err) => (this.error = errorText(err, 'The teams could not be loaded.')),
     });
   }
-  getTeamCount(): Promise<void> {
-    return new Promise((resolve, reject) => {
-      const id = sessionStorage.getItem('id');
-      this.service.allowedTeams(id).subscribe({
-        next: (res) => {
-          this.totalTeams = res as number;
-          resolve(); // Resolve the promise after totalTeams is set
-        },
-        error: (err) => {
-          reject(err); // Reject the promise in case of error
-        },
-      });
-    });
+
+  addMatch(matchType = 'league') {
+    this.matches.push({ team1_id: null, team2_id: null, matchDate: '', venue: '', match_type: matchType });
   }
-  getValues() {
-    for (let match of this.matches) {
-      if (!match.matchDate || !match.venue) {
-        this.toastr.warning(
-          'Date and venue fields are required for each match.',
-        );
-        return;
-      }
-      // Ensure that Team 1 and Team 2 are not the same
-      // if (match.team1_id === match.team2_id) {
-      //   this.toastr.warning('Team 1 and Team 2 cannot be the same for match ' + (this.matches.indexOf(match) + 1));
-      //   return;
-      // }
+
+  removeMatch(index: number) {
+    this.matches.splice(index, 1);
+  }
+
+  createAutomatically() {
+    if (!this.sessionSportId || !this.autoVenue.trim() || !this.autoStart) {
+      this.toastr.warning('Enter the venue and the time of the first match.');
+      return;
     }
-    const reg = sessionStorage.getItem('registration_no');
-    this.scheduleService.setSchedule(this.matches, reg).subscribe({
-      next: (res) => {
-        this.toastr.success('created');
-        this.redirect.navigate(['']);
+    this.send(this.scheduleService.autoCreate(this.sessionSportId, this.autoVenue.trim(), this.autoStart));
+  }
+
+  save() {
+    if (this.matches.some((match) => !match.matchDate || !match.venue.trim())) {
+      this.toastr.warning('Date and venue are required for each match.');
+      return;
+    }
+    if (this.matches.some((match) => match.team1_id && match.team1_id === match.team2_id)) {
+      this.toastr.warning('A team cannot play against itself.');
+      return;
+    }
+    this.send(this.scheduleService.setSchedule(this.matches));
+  }
+
+  private send(request: ReturnType<ScheduleService['setSchedule']>) {
+    this.saving = true;
+    request.subscribe({
+      next: () => {
+        this.toastr.success('Schedule created');
+        this.router.navigate(['/schedules', this.sessionSportId]);
       },
       error: (err) => {
-        this.toastr.error(err.message);
+        this.saving = false;
+        this.toastr.error(errorText(err, 'The schedule could not be saved.'));
       },
     });
   }
