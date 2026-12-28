@@ -32,3 +32,21 @@ body{
 body {
 	overflow-y: scroll;
 }
+
+/* Short fade between pages. Browsers without view transitions just switch. */
+::view-transition-old(root),
+::view-transition-new(root) {
+	animation-duration: 150ms;
+}
+::view-transition {
+	pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+	::view-transition-old(root),
+	::view-transition-new(root) {
+		animation: none;
+	}
+	.placeholder-glow .placeholder {
+		animation: none;
+	}
+}
