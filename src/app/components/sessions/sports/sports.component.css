@@ -9,7 +9,6 @@ a{
     color: #6557B8;
 }
 a:hover{
-    text-decoration:    solid;
+    text-decoration: underline;
     color: #413682;
-    zoom:   110%;
 }

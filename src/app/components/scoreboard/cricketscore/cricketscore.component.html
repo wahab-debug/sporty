@@ -83,7 +83,7 @@
   }
   @if (showGallery) {
     <app-motm></app-motm>
-  } @else {
+  } @else if (!loading) {
     <button type="button" (click)="showGallery = true" class="btn btn-primary mt-4">Gallery</button>
   }
 }

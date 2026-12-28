@@ -3,9 +3,12 @@
   @if (error) {
     <div class="alert alert-warning">{{ error }}</div>
   }
-  @if (result) {
-    <span class="text-muted fs-7 d-block">(<i>{{ result }}</i>)</span>
-  }
+  <!-- The line keeps its height, so nothing moves when the result arrives. -->
+  <div class="text-muted" style="min-height: 1.5rem">
+    @if (result) {
+      (<i>{{ result }}</i>)
+    }
+  </div>
   @if (!sportType && !error) {
     <app-skeleton kind="match" />
   }

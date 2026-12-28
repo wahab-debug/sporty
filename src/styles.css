@@ -28,3 +28,7 @@ body{
 	width: 100%;
 	display: block;
 }
+/* The scrollbar is always there, so pages do not jump sideways when it appears. */
+body {
+	overflow-y: scroll;
+}
