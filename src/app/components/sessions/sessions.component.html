@@ -19,6 +19,10 @@
           </div>
         </div>
       </div>
+    } @empty {
+      @if (!loading) {
+        <app-empty icon="bi-calendar-x" [failed]="failed" text="No session has been created yet." />
+      }
     }
   </div>
 </div>

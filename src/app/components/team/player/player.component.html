@@ -6,7 +6,7 @@
     </h2>
   }
   @if (!loading && playerList.length === 0) {
-    <h2 class="mb-4 text-danger text-center">No players available</h2>
+    <app-empty icon="bi-person" [failed]="failed" text="This team has no players yet." />
   }
 
   <div class="row justify-content-center">

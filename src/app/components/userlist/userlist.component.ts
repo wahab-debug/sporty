@@ -18,6 +18,7 @@ export class UserlistComponent implements OnInit, OnDestroy {
   page = 1;
   searchText = '';
   loading = true;
+  failed = false;
   readonly search = new Subject<string>();
   readonly goTo = new Subject<number>();
   private loader?: Subscription;
@@ -45,6 +46,8 @@ export class UserlistComponent implements OnInit, OnDestroy {
           this.service.getUsers({ search: this.searchText.trim(), page, pageSize: this.pageSize }).pipe(
             catchError((err) => {
               this.loading = false;
+              this.failed = true;
+              this.userList = [];
               this.toastr.error(errorText(err, 'The users could not be loaded.'));
               return EMPTY;
             }),
@@ -53,6 +56,7 @@ export class UserlistComponent implements OnInit, OnDestroy {
       )
       .subscribe((res) => {
         this.loading = false;
+        this.failed = false;
         this.userList = res.items;
         this.total = res.total;
       });

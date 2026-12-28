@@ -12,6 +12,10 @@
           </div>
         </div>
       </div>
+    } @empty {
+      @if (!loading) {
+        <app-empty icon="bi-trophy" [failed]="failed" text="No sport has been added yet." />
+      }
     }
   </div>
 </div>

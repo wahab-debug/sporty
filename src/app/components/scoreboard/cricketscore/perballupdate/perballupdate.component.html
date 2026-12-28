@@ -36,7 +36,7 @@
                   </div>
                 </div>
               } @empty {
-                <div class="list-group-item text-muted">No balls bowled yet.</div>
+                <app-empty icon="bi-circle" [failed]="failed" text="No balls bowled yet." />
               }
             </div>
             @if (team.shown < team.balls.length) {

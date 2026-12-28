@@ -23,6 +23,7 @@ interface MatchNotification {
 export class NotificationsComponent implements OnInit {
   notifications: MatchNotification[] = [];
   loading = true;
+  failed = false;
   page = 1;
   total = 0;
 
@@ -40,12 +41,14 @@ export class NotificationsComponent implements OnInit {
     this.notificationService.fetchNotifications(page).subscribe({
       next: (res) => {
         this.loading = false;
+        this.failed = false;
         this.page = page;
         this.total = res.total;
         this.notifications = res.items;
       },
       error: (err) => {
         this.loading = false;
+        this.failed = true;
         this.toastr.error(errorText(err, 'The notifications could not be loaded.'));
       },
     });

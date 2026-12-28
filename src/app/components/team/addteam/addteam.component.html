@@ -63,7 +63,13 @@
           @if (loading) {
             <app-skeleton kind="rows" count="2" lines="4" />
           } @else {
-            <div class="alert alert-info">You have not enrolled a team yet.</div>
+            <app-empty
+              icon="bi-people"
+              [failed]="failed"
+              text="You have not enrolled a team yet."
+              link="/enroll-team"
+              linkText="Enroll a team"
+            />
           }
         }
       </div>
@@ -90,7 +96,7 @@
       @if (loading) {
         <app-skeleton kind="rows" count="2" lines="3" />
       } @else {
-        <div class="alert alert-info">No matches are scheduled for your teams.</div>
+        <app-empty icon="bi-calendar-x" [failed]="failed" text="No matches are scheduled for your teams." />
       }
     }
   </div>

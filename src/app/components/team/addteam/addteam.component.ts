@@ -17,6 +17,7 @@ export class AddteamComponent implements OnInit {
   teamList: any[] = [];
   matchesList: any[] = [];
   loading = true;
+  failed = false;
 
   constructor(
     private service: TeamService,
@@ -45,6 +46,7 @@ export class AddteamComponent implements OnInit {
         },
         error: (err) => {
           this.loading = false;
+          this.failed = true;
           this.toastr.warning(errorText(err, 'Your teams could not be loaded.'));
         },
       });

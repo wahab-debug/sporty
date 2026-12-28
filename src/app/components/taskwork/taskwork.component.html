@@ -1,7 +1,7 @@
 <div class="container mt-4 mb-3">
   <h2 class="mb-4">Cricket Gallery</h2>
   @if (!loading && matches.length === 0) {
-    <div class="alert alert-info">No cricket matches in the current session.</div>
+    <app-empty icon="bi-camera" [failed]="failed" text="No cricket matches in the current session." />
   }
   <div class="row justify-content-center g-3">
     <div class="col-md-4">

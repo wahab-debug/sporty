@@ -39,7 +39,7 @@ import { serverImage } from '../../shared/helpers';
           </div>
         </div>
       } @empty {
-        <p class="text-muted">No pictures.</p>
+        <app-empty icon="bi-camera" text="No pictures yet." />
       }
     </div>
   `,

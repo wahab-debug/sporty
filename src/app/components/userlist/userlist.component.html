@@ -51,7 +51,7 @@
                 }
               } @else {
                 <tr>
-                  <td colspan="4" class="text-center text-muted py-3">No user found.</td>
+                  <td colspan="4"><app-empty icon="bi-search" [failed]="failed" text="No user found." /></td>
                 </tr>
               }
             }

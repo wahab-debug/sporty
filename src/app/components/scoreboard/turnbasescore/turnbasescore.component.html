@@ -1,5 +1,7 @@
 @if (loading) {
   <app-skeleton kind="match" />
+} @else if (failed) {
+  <app-empty failed text="" />
 } @else {
   <div class="container mt-4">
     <!-- Header Section -->
@@ -91,6 +93,8 @@
               </div>
             </div>
           </div>
+        } @empty {
+          <app-empty icon="bi-clock-history" text="No moves with pictures yet." />
         }
       </div>
     </div>

@@ -48,9 +48,7 @@
       </div>
     }
     @if (!sessionSummary.finalList?.length) {
-      <div class="alert alert-info">
-        No final has been decided in this session
-      </div>
+      <app-empty icon="bi-bar-chart" text="No final has been decided in this session." />
     }
     <!-- Top Scorers Section -->
     @if (sessionSummary.topScorer?.length) {
@@ -86,9 +84,7 @@
       </div>
     }
     @if (!sessionSummary.topScorer?.length) {
-      <div class="alert alert-info">
-        No batting records found for this session
-      </div>
+      <app-empty icon="bi-bar-chart" text="No batting records found for this session." />
     }
     <!-- Best Players Section -->
     @if (sessionSummary.bestPlaye?.length) {
@@ -126,7 +122,7 @@
       </div>
     }
     @if (!sessionSummary.bestPlaye?.length) {
-      <div class="alert alert-info">No cricket fixtures in this session</div>
+      <app-empty icon="bi-bar-chart" text="No cricket fixtures in this session." />
     }
     <!-- Wicket Takers Section -->
     @if (sessionSummary.wicketTaker?.length) {
@@ -164,7 +160,7 @@
       </div>
     }
     @if (!sessionSummary.wicketTaker?.length) {
-      <div class="alert alert-info">No wickets taken in this session</div>
+      <app-empty icon="bi-bar-chart" text="No wickets taken in this session." />
     }
     <!-- Goal Scorers Section -->
     @if (sessionSummary.goalScoere?.length) {
@@ -190,7 +186,7 @@
       </div>
     }
     @if (!sessionSummary.goalScoere?.length) {
-      <div class="alert alert-info">No goal scorers in this session</div>
+      <app-empty icon="bi-bar-chart" text="No goal scorers in this session." />
     }
   </div>
 } @else {

@@ -15,9 +15,9 @@
       }
     </div>
   } @else {
-    <p class="text-muted">Not chosen yet.</p>
+    <app-empty icon="bi-award" [failed]="failed" text="Not chosen yet." />
   }
-  @if (!loading) {
+  @if (!loading && !failed) {
     <app-delivery-gallery [deliveries]="deliveries" />
   }
 </div>

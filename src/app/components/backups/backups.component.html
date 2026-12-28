@@ -21,7 +21,7 @@
           <a [href]="service.downloadUrl(backup.name)" download>Download</a>
         </li>
       } @empty {
-        <li class="list-group-item text-muted">No backup yet.</li>
+        <app-empty icon="bi-archive" [failed]="failed" text="No backup yet. The first one is made within a day, or press Back up now." />
       }
     </ul>
   }

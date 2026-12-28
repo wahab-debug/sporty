@@ -22,6 +22,7 @@ export abstract class MatchBoard implements OnInit, OnDestroy {
   selectedImage = '';
   /** Until the score and the events have both been answered once. */
   loading = true;
+  failed = false;
   private answered = { score: false, events: false };
   private timer?: ReturnType<typeof setInterval>;
 
@@ -41,6 +42,7 @@ export abstract class MatchBoard implements OnInit, OnDestroy {
       this.loading = !(this.answered.score && this.answered.events);
     };
     const onError = (part: 'score' | 'events') => (err: any) => {
+      if (showErrors && part === 'score') this.failed = true;
       done(part);
       if (showErrors) this.toastr.error(errorText(err, 'The match could not be loaded.'));
     };
@@ -48,6 +50,7 @@ export abstract class MatchBoard implements OnInit, OnDestroy {
       next: (res) => {
         this.match = res.Fixture;
         this.scores = res.ScoreDetails;
+        this.failed = false;
         done('score');
       },
       error: onError('score'),

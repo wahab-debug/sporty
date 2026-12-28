@@ -16,6 +16,7 @@ export class SportsComponent implements OnInit {
   sessionList: any[] = [];
   selectedSession: number | null = null;
   loading = true;
+  failed = false;
   private request?: Subscription;
 
   constructor(
@@ -41,6 +42,7 @@ export class SportsComponent implements OnInit {
       return;
     }
     this.loading = true;
+    this.failed = false;
     this.eventlist = [];
     this.request?.unsubscribe(); // an older answer must not replace a newer one
     this.request = this.service.gamesBySessionID(this.selectedSession).subscribe({
@@ -54,6 +56,7 @@ export class SportsComponent implements OnInit {
 
   private showError(err: any) {
     this.loading = false;
+    this.failed = true;
     this.toastr.error(errorText(err, 'The games could not be loaded.'));
   }
 }

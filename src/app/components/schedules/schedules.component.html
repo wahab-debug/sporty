@@ -22,7 +22,12 @@
     <h2>Schedules</h2>
     <app-skeleton count="6" lines="5" />
   } @else {
-    <h2>{{ searchQuery ? "No match found" : "No Schedule Available" }}</h2>
+    <h2>Schedules</h2>
+    @if (searchQuery) {
+      <app-empty icon="bi-search" text="No match found for this search." />
+    } @else {
+      <app-empty icon="bi-calendar-x" [failed]="failed" text="No match has been scheduled for this sport yet." />
+    }
   }
 
   <div class="row">

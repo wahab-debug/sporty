@@ -12,6 +12,7 @@ import { errorText } from '../../shared/helpers';
 export class BackupsComponent implements OnInit {
   backups: Backup[] = [];
   loading = true;
+  failed = false;
   creating = false;
 
   constructor(
@@ -27,10 +28,12 @@ export class BackupsComponent implements OnInit {
     this.service.list().subscribe({
       next: (backups) => {
         this.loading = false;
+        this.failed = false;
         this.backups = backups;
       },
       error: (err) => {
         this.loading = false;
+        this.failed = true;
         this.toastr.error(errorText(err, 'The backups could not be loaded.'));
       },
     });

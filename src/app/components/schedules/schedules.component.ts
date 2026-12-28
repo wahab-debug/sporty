@@ -20,6 +20,7 @@ export class SchedulesComponent implements OnInit, OnDestroy {
   readonly isManager: boolean;
 
   loading = true;
+  failed = false;
   searchQuery = '';
   readonly search = new Subject<string>();
   private searching?: Subscription;
@@ -43,6 +44,7 @@ export class SchedulesComponent implements OnInit, OnDestroy {
     this.searching = this.search.pipe(debounceTime(200)).subscribe(() => this.filterSchedules());
     this.route.paramMap.subscribe((params) => {
       this.loading = true;
+      this.failed = false;
       this.service.getMatchesbySessionSport(params.get('game') ?? '').subscribe({
         next: (matches) => {
           this.schedules = matches.map((match, i) => ({ ...match, number: i + 1 }));
@@ -51,6 +53,7 @@ export class SchedulesComponent implements OnInit, OnDestroy {
         },
         error: (err) => {
           this.loading = false;
+          this.failed = true;
           this.toastr.warning(errorText(err, 'The schedule could not be loaded.'));
         },
       });

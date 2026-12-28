@@ -3,9 +3,13 @@
   <h2>Your Notifications</h2>
 
   @if (!loading && notifications.length === 0) {
-    <div class="no-notifications">
-      <p>You do not follow any match yet. Press the heart on a match in the schedule.</p>
-    </div>
+    <app-empty
+      icon="bi-heart"
+      [failed]="failed"
+      text="You do not follow any match yet. Press the heart on a match in the schedule."
+      link="/allsports"
+      linkText="See the sports"
+    />
   }
 
   @if (loading && notifications.length === 0) {

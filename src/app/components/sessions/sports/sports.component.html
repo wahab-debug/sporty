@@ -40,7 +40,7 @@
       @if (loading) {
         <app-skeleton count="6" />
       } @else {
-        <p class="text-muted">No games in this season yet.</p>
+        <app-empty icon="bi-trophy" [failed]="failed" text="No games in this season yet." />
       }
     }
   </div>

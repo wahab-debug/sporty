@@ -22,6 +22,7 @@ export class TaskworkComponent implements OnInit {
   deliveries: any[] = [];
   private request?: Subscription;
   loading = true;
+  failed = false;
   loadingPictures = false;
 
   constructor(
@@ -47,6 +48,7 @@ export class TaskworkComponent implements OnInit {
         },
         error: (err) => {
           this.loading = false;
+          this.failed = true;
           this.toastr.error(errorText(err, 'The matches could not be loaded.'));
         },
       });

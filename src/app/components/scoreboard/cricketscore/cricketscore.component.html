@@ -1,5 +1,7 @@
 @if (loading) {
   <app-skeleton kind="match" />
+} @else if (failed) {
+  <app-empty failed text="" />
 } @else {
   <div class="container mt-4">
     <!-- Score of both teams -->
@@ -76,7 +78,7 @@
       }
     </div>
   </div>
-  @if (showPerballUpdate) {
+  @if (showPerballUpdate && !loading && !failed) {
     <app-perballupdate></app-perballupdate>
   }
   @if (showGallery) {

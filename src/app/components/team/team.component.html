@@ -75,6 +75,8 @@
       </div>
       @if (loading) {
         <app-skeleton kind="rows" count="4" lines="4" />
+      } @else if (teamList.length === 0 && !error) {
+        <app-empty icon="bi-people" text="No team has enrolled yet." />
       }
     </div>
   </div>

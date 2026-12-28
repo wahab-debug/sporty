@@ -19,6 +19,7 @@ export class PerballupdateComponent implements OnInit, OnDestroy {
     { name: 'Team 2', balls: [] as any[], shown: 3 },
   ];
   loading = true;
+  failed = false;
   private fixtureId = 0;
   private timer?: ReturnType<typeof setInterval>;
 
@@ -50,12 +51,14 @@ export class PerballupdateComponent implements OnInit, OnDestroy {
     this.cricketService.ballbyballscore(this.fixtureId).subscribe({
       next: (res: any) => {
         this.loading = false;
+        this.failed = false;
         // The server sends the balls in the order they were bowled.
         this.innings[0].balls = [...res.team1].reverse();
         this.innings[1].balls = [...res.team2].reverse();
       },
       error: (err) => {
         this.loading = false;
+        this.failed = true;
         if (showErrors) this.toastr.error(errorText(err, 'The balls could not be loaded.'));
       },
     });

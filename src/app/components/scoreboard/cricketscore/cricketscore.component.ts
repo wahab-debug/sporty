@@ -23,6 +23,7 @@ export class CricketscoreComponent implements OnInit, OnDestroy {
   teams: InningsCard[] = [];
   showGallery = false;
   loading = true;
+  failed = false;
   private timer?: ReturnType<typeof setInterval>;
 
   constructor(
@@ -45,6 +46,7 @@ export class CricketscoreComponent implements OnInit, OnDestroy {
     this.cricketService.getMatchScore(matchId).subscribe({
       next: (res: any) => {
         this.loading = false;
+        this.failed = false;
         this.teams = [1, 2].map((n) => ({
           name: res[`team${n}Name`] ?? res.RunwithExtra[`team${n}Total`][0]?.teamName ?? `Team ${n}`,
           total: res.RunwithExtra[`team${n}Total`][0] ?? null,
@@ -54,6 +56,7 @@ export class CricketscoreComponent implements OnInit, OnDestroy {
       },
       error: (err) => {
         this.loading = false;
+        if (showErrors) this.failed = true;
         if (showErrors) this.toastr.error(errorText(err, 'The score could not be loaded.'));
       },
     });

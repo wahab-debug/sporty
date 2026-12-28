@@ -13,6 +13,7 @@ import { errorText } from '../../shared/helpers';
 export class SessionsComponent implements OnInit {
   eventlist: any[] = [];
   loading = true;
+  failed = false;
 
   constructor(
     private service: EventService,
@@ -27,6 +28,7 @@ export class SessionsComponent implements OnInit {
       },
       error: (err) => {
         this.loading = false;
+        this.failed = true;
         this.toastr.error(errorText(err, 'The sessions could not be loaded.'));
       },
     });
