@@ -38,7 +38,7 @@ both addresses must then belong to the same domain, or the browser does not send
 | User (student) | enrol a team, follow matches, player statistics |
 | Captain | the same, for the team they lead |
 | Mod (event manager) | approve teams, make schedules and score matches of their own sport |
-| Admin | sessions, sports, managers, users, rules, session summary |
+| Admin | sessions, sports, managers, users, rules, session summary, backups, monitoring |
 
 The website only hides pages. The API checks every request, so changing the role in the browser gives no access.
 

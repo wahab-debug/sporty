@@ -5,6 +5,7 @@ import { LoginComponent } from './components/login/login.component';
 import { DashboardComponent } from './components/dashboard/dashboard.component';
 import { RegisterComponent } from './components/register/register.component';
 import { BackupsComponent } from './components/backups/backups.component';
+import { MonitoringComponent } from './components/monitoring/monitoring.component';
 import { requireLogin } from './guard/auth.guard';
 import { SessionsComponent } from './components/sessions/sessions.component';
 import { AddsessionComponent } from './components/sessions/addsession/addsession.component';
@@ -48,6 +49,7 @@ const routes: Routes = [
   { path: 'offergames', component: OffergamesComponent, canActivate: [requireLogin('Admin')] },
   { path: 'sessionsummary', component: SessionsummaryComponent, canActivate: [requireLogin('Admin')] },
   { path: 'backups', component: BackupsComponent, canActivate: [requireLogin('Admin')] },
+  { path: 'monitoring', component: MonitoringComponent, canActivate: [requireLogin('Admin')] },
   { path: 'rules', component: GameRulesComponent, canActivate: [requireLogin('Admin')] },
   { path: 'allsports', component: SportsComponent },
   { path: 'allsports/schedules/:game', component: SchedulesComponent },

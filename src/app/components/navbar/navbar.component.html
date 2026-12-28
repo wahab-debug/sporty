@@ -72,8 +72,12 @@
               </li>
             </ul>
           </li>
-          <li class="nav-item">
-            <a class="nav-link" routerLink="/backups">💾 Backups</a>
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown">🖥️ Server</a>
+            <ul class="dropdown-menu">
+              <li><a class="dropdown-item" routerLink="/backups">💾 Backups</a></li>
+              <li><a class="dropdown-item" routerLink="/monitoring">📈 Monitoring</a></li>
+            </ul>
           </li>
           <li class="nav-item">
             <a class="nav-link" routerLink="/rules">⚖️ Set Instructions</a>

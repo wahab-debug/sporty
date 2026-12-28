@@ -11,6 +11,7 @@ import { SkeletonComponent } from './components/shared/skeleton.component';
 import { EmptyComponent } from './components/shared/empty.component';
 import { PagerComponent } from './components/shared/pager.component';
 import { BackupsComponent } from './components/backups/backups.component';
+import { MonitoringComponent } from './components/monitoring/monitoring.component';
 import { EventFormComponent } from './components/shared/event-form.component';
 import { DeliveryGalleryComponent } from './components/shared/delivery-gallery.component';
 import { UserlistComponent } from './components/userlist/userlist.component';
@@ -103,6 +104,7 @@ import { TaskworkComponent } from './components/taskwork/taskwork.component';
     EmptyComponent,
     PagerComponent,
     BackupsComponent,
+    MonitoringComponent,
     DeliveryGalleryComponent,
   ],
   imports: [

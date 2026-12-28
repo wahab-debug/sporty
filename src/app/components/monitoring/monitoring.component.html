@@ -1,0 +1,107 @@
+<div class="container my-5 text-start">
+  <h2>Monitoring</h2>
+  <p>
+    How fast the server answers. The most useful number is <strong>p95</strong>: 95 of 100 requests were faster than
+    this. Times are in milliseconds (1000 = one second) and do not include the visitor's own internet connection.
+  </p>
+  <div class="d-flex flex-wrap gap-2 mb-3">
+    <select class="form-select w-auto" aria-label="Period" [(ngModel)]="hours" (ngModelChange)="load()">
+      @for (period of periods; track period.hours) {
+        <option [ngValue]="period.hours">{{ period.label }}</option>
+      }
+    </select>
+    <button type="button" class="btn btn-outline-secondary" [disabled]="loading" (click)="load()">Refresh</button>
+  </div>
+  @if (loading && !report) {
+    <app-skeleton kind="rows" count="6" />
+  } @else if (!report) {
+    <app-empty text="" [failed]="true" />
+  } @else {
+    <div class="row row-cols-2 row-cols-md-4 g-3 mb-4">
+      <div class="col">
+        <div class="card h-100"><div class="card-body">
+          <div class="text-muted">p95</div>
+          <div class="fs-3">{{ report.total.p95 | number }} ms</div>
+        </div></div>
+      </div>
+      <div class="col">
+        <div class="card h-100"><div class="card-body">
+          <div class="text-muted">Half were under</div>
+          <div class="fs-3">{{ report.total.p50 | number }} ms</div>
+        </div></div>
+      </div>
+      <div class="col">
+        <div class="card h-100"><div class="card-body">
+          <div class="text-muted">Requests</div>
+          <div class="fs-3">{{ report.total.requests | number }}</div>
+        </div></div>
+      </div>
+      <div class="col">
+        <div class="card h-100"><div class="card-body">
+          <div class="text-muted">Failed</div>
+          <div class="fs-3" [class.text-danger]="report.total.errors > 0">{{ report.total.errors | number }}</div>
+        </div></div>
+      </div>
+    </div>
+    @if (!report.complete) {
+      <p class="alert alert-warning">There were too many requests to log them all, so these numbers are not complete.</p>
+    }
+
+    <h3 class="h5">Slowest first</h3>
+    @if (report.actions.length) {
+      <div class="table-responsive">
+        <table class="table bg-white align-middle">
+          <thead>
+            <tr>
+              <th scope="col">Request</th>
+              <th scope="col" class="text-end">p95</th>
+              <th scope="col" class="text-end d-none d-md-table-cell">Half under</th>
+              <th scope="col" class="text-end d-none d-md-table-cell">Slowest</th>
+              <th scope="col" class="text-end">Requests</th>
+              <th scope="col" class="text-end">Failed</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of showAll ? report.actions : report.actions.slice(0, shown); track item.action) {
+              <tr>
+                <td class="text-break">{{ item.action }}</td>
+                <td class="text-end text-nowrap">
+                  @if (item.p95 >= slow) {
+                    <span class="badge text-bg-warning">slow</span>
+                  }
+                  {{ item.p95 | number }}
+                </td>
+                <td class="text-end d-none d-md-table-cell">{{ item.p50 | number }}</td>
+                <td class="text-end d-none d-md-table-cell">{{ item.slowest | number }}</td>
+                <td class="text-end">{{ item.requests | number }}</td>
+                <td class="text-end" [class.text-danger]="item.errors > 0">{{ item.errors | number }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      @if (report.actions.length > shown) {
+        <button type="button" class="btn btn-link px-0 mb-4" (click)="showAll = !showAll">
+          {{ showAll ? "Show only the slowest" : "Show all " + report.actions.length }}
+        </button>
+      }
+    } @else {
+      <app-empty icon="bi-speedometer2" text="No requests in this period." />
+    }
+
+    <h3 class="h5 mt-3">Latest errors</h3>
+    <ul class="list-group">
+      @for (item of report.errors; track $index) {
+        <li class="list-group-item">
+          <div class="d-flex flex-wrap justify-content-between gap-2">
+            <strong class="text-break">{{ item.action }}</strong>
+            <span class="text-muted">{{ item.time | date: "medium" }}{{ item.id ? " · Error " + item.id : "" }}</span>
+          </div>
+          <div class="text-break">{{ item.error }}</div>
+        </li>
+      } @empty {
+        <li class="list-group-item text-muted">No errors in this period.</li>
+      }
+    </ul>
+  }
+</div>
