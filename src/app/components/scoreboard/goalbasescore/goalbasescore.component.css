@@ -70,7 +70,6 @@
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
 }
 
-/* Reuse timeline-card and other styles from pointbase component */
 .timeline-card {
   background: white;
   border-radius: 10px;
@@ -110,7 +109,7 @@
 .icon-goal::before { content: "\F5E7"; }
 
 .icon-foul { background: #3498db; }
-.icon-face::before { content: "\F4A8"; }
+.icon-foul::before { content: "\F4A8"; }
 
 .icon-save { background: #e67e22; }
 .icon-save::before { content: "\F64E"; }

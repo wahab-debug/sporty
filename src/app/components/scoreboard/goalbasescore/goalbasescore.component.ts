@@ -4,7 +4,8 @@ import { MatchBoard } from '../match-board';
 @Component({
   selector: 'app-goalbasescore',
   templateUrl: './goalbasescore.component.html',
-  styleUrl: './goalbasescore.component.css',
+  // The timeline and picture styles are the same as on the point scoreboard.
+  styleUrls: ['../pointbasescore/pointbasescore.component.css', './goalbasescore.component.css'],
   changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
