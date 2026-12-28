@@ -6,6 +6,9 @@
   @if (result) {
     <span class="text-muted fs-7 d-block">(<i>{{ result }}</i>)</span>
   }
+  @if (!sportType && !error) {
+    <app-skeleton kind="match" />
+  }
   @if (sportType === "Cricket") {
     <div>
       <app-cricketscore></app-cricketscore>

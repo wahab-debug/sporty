@@ -1,3 +1,8 @@
+/* Light grey shapes while content loads. */
+.placeholder {
+	background-color: #adb5bd;
+}
+
 /* You can add global styles to this file, and also import other style files */
 
 

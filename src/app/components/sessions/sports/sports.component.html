@@ -37,7 +37,11 @@
         </div>
       </div>
     } @empty {
-      <p class="text-muted">{{ loading ? "Loading..." : "No games in this season yet." }}</p>
+      @if (loading) {
+        <app-skeleton count="6" />
+      } @else {
+        <p class="text-muted">No games in this season yet.</p>
+      }
     }
   </div>
 </div>

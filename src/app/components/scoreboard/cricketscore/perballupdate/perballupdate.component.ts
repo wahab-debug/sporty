@@ -15,9 +15,10 @@ import { errorText } from '../../../../shared/helpers';
 export class PerballupdateComponent implements OnInit, OnDestroy {
   /** Balls of both innings, the latest one first. */
   innings = [
-    { name: 'Loading...', balls: [] as any[], shown: 3 },
-    { name: 'Loading...', balls: [] as any[], shown: 3 },
+    { name: 'Team 1', balls: [] as any[], shown: 3 },
+    { name: 'Team 2', balls: [] as any[], shown: 3 },
   ];
+  loading = true;
   private fixtureId = 0;
   private timer?: ReturnType<typeof setInterval>;
 
@@ -48,11 +49,13 @@ export class PerballupdateComponent implements OnInit, OnDestroy {
   private load(showErrors: boolean): void {
     this.cricketService.ballbyballscore(this.fixtureId).subscribe({
       next: (res: any) => {
+        this.loading = false;
         // The server sends the balls in the order they were bowled.
         this.innings[0].balls = [...res.team1].reverse();
         this.innings[1].balls = [...res.team2].reverse();
       },
       error: (err) => {
+        this.loading = false;
         if (showErrors) this.toastr.error(errorText(err, 'The balls could not be loaded.'));
       },
     });

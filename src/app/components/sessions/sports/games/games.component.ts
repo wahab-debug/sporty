@@ -12,6 +12,7 @@ import { errorText } from '../../../../shared/helpers';
 })
 export class GamesComponent implements OnInit {
   eventlist: any[] = [];
+  loading = true;
 
   constructor(
     private service: EventService,
@@ -20,8 +21,14 @@ export class GamesComponent implements OnInit {
 
   ngOnInit(): void {
     this.service.getAllSports().subscribe({
-      next: (res) => (this.eventlist = res as any[]),
-      error: (err) => this.toastr.error(errorText(err, 'The games could not be loaded.')),
+      next: (res) => {
+        this.loading = false;
+        this.eventlist = res as any[];
+      },
+      error: (err) => {
+        this.loading = false;
+        this.toastr.error(errorText(err, 'The games could not be loaded.'));
+      },
     });
   }
 }

@@ -20,6 +20,9 @@ export abstract class MatchBoard implements OnInit, OnDestroy {
   events: any[] = [];
   selectedEventType = '';
   selectedImage = '';
+  /** Until the score and the events have both been answered once. */
+  loading = true;
+  private answered = { score: false, events: false };
   private timer?: ReturnType<typeof setInterval>;
 
   ngOnInit() {
@@ -33,19 +36,28 @@ export abstract class MatchBoard implements OnInit, OnDestroy {
 
   /** Errors are only shown the first time, not again on every refresh. */
   private load(showErrors: boolean) {
-    const onError = (err: any) => {
+    const done = (part: 'score' | 'events') => {
+      this.answered[part] = true;
+      this.loading = !(this.answered.score && this.answered.events);
+    };
+    const onError = (part: 'score' | 'events') => (err: any) => {
+      done(part);
       if (showErrors) this.toastr.error(errorText(err, 'The match could not be loaded.'));
     };
     this.scoring.matchScores(this.matchId).subscribe({
       next: (res) => {
         this.match = res.Fixture;
         this.scores = res.ScoreDetails;
+        done('score');
       },
-      error: onError,
+      error: onError('score'),
     });
     this.eventService.getMatchEvents(this.matchId).subscribe({
-      next: (res) => (this.events = res as any[]),
-      error: onError,
+      next: (res) => {
+        this.events = res as any[];
+        done('events');
+      },
+      error: onError('events'),
     });
   }
 

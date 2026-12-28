@@ -18,8 +18,11 @@
 
   @if (filteredSchedules.length > 0) {
     <h2>Schedules for {{ filteredSchedules[0].sport_name }}</h2>
+  } @else if (loading) {
+    <h2>Schedules</h2>
+    <app-skeleton count="6" lines="5" />
   } @else {
-    <h2>{{ loading ? "Loading..." : searchQuery ? "No match found" : "No Schedule Available" }}</h2>
+    <h2>{{ searchQuery ? "No match found" : "No Schedule Available" }}</h2>
   }
 
   <div class="row">

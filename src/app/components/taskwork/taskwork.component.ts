@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 import { ToastrService } from 'ngx-toastr';
-import { map, of, switchMap } from 'rxjs';
+import { map, of, Subscription, switchMap } from 'rxjs';
 import { CricketspecialService } from '../../service/cricketspecial.service';
 import { EventService } from '../../service/event.service';
 import { ScheduleService } from '../../service/schedule.service';
@@ -20,7 +20,9 @@ export class TaskworkComponent implements OnInit {
   selectedMatch: number | null = null;
   selectedEventType = '';
   deliveries: any[] = [];
+  private request?: Subscription;
   loading = true;
+  loadingPictures = false;
 
   constructor(
     private eventService: EventService,
@@ -60,15 +62,23 @@ export class TaskworkComponent implements OnInit {
 
   onTimeChange() {
     this.selectedMatch = null;
-    this.deliveries = [];
+    this.loadPictures();
   }
 
   loadPictures() {
     this.deliveries = [];
+    this.request?.unsubscribe(); // an older answer must not replace a newer one
+    this.loadingPictures = !!this.selectedMatch;
     if (!this.selectedMatch) return;
-    this.cricketService.GetImagePath(this.selectedMatch).subscribe({
-      next: (data: any) => (this.deliveries = data.Deliveryimages),
-      error: (err) => this.toastr.error(errorText(err, 'The pictures could not be loaded.')),
+    this.request = this.cricketService.GetImagePath(this.selectedMatch).subscribe({
+      next: (data: any) => {
+        this.loadingPictures = false;
+        this.deliveries = data.Deliveryimages;
+      },
+      error: (err) => {
+        this.loadingPictures = false;
+        this.toastr.error(errorText(err, 'The pictures could not be loaded.'));
+      },
     });
   }
 

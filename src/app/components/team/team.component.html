@@ -73,6 +73,9 @@
           </div>
         }
       </div>
+      @if (loading) {
+        <app-skeleton kind="rows" count="4" lines="4" />
+      }
     </div>
   </div>
 </div>

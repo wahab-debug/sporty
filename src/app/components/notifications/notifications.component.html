@@ -8,6 +8,10 @@
     </div>
   }
 
+  @if (loading && notifications.length === 0) {
+    <app-skeleton kind="rows" lines="5" />
+  }
+
   <div class="notification-list">
     @for (notification of notifications; track notification.FixtureId) {
       <div

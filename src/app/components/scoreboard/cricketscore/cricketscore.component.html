@@ -1,85 +1,87 @@
-<div class="container mt-4">
-  <!-- Score of both teams -->
-  <div class="card mb-4 shadow-sm">
-    <div class="card-body d-flex justify-content-center align-items-center gap-4">
-      @for (team of teams; track $index; let first = $first) {
-        <div>
-          <h4 class="card-title mb-1">{{ team.name }}</h4>
-          @if (team.total) {
-            <strong>{{ team.total.runs }}/{{ team.total.wickets }}</strong> ({{ team.total.overs }} overs)
-          } @else {
-            <span class="text-muted">Yet to bat</span>
+@if (loading) {
+  <app-skeleton kind="match" />
+} @else {
+  <div class="container mt-4">
+    <!-- Score of both teams -->
+    <div class="card mb-4 shadow-sm">
+      <div class="card-body d-flex justify-content-center align-items-center gap-4">
+        @for (team of teams; track $index; let first = $first) {
+          <div>
+            <h4 class="card-title mb-1">{{ team.name }}</h4>
+            @if (team.total) {
+              <strong>{{ team.total.runs }}/{{ team.total.wickets }}</strong> ({{ team.total.overs }} overs)
+            } @else {
+              <span class="text-muted">Yet to bat</span>
+            }
+          </div>
+          @if (first) {
+            <span class="text-muted">vs</span>
           }
-        </div>
-        @if (first) {
-          <span class="text-muted">vs</span>
         }
-      } @empty {
-        <span>Loading score...</span>
+      </div>
+    </div>
+
+    <div class="row">
+      @for (team of teams; track $index; let first = $first) {
+        <div class="col-lg-6 mb-4">
+          <div class="card shadow-sm mb-4">
+            <div class="card-header text-white" [class.bg-primary]="first" [class.bg-success]="!first">
+              <h5 class="mb-0">{{ team.name }} - Batting</h5>
+            </div>
+            <div class="table-responsive"><table class="table table-striped mb-0">
+              <thead>
+                <tr>
+                  <th>Batsman</th>
+                  <th>Runs</th>
+                  <th>Balls</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (batsman of team.batting; track batsman.striker_id) {
+                  <tr>
+                    <td>{{ batsman.Batsman }}</td>
+                    <td>{{ batsman.runs }}</td>
+                    <td>{{ batsman.balls }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table></div>
+          </div>
+          <div class="card shadow-sm">
+            <div class="card-header" [class.bg-warning]="first" [class.bg-danger]="!first" [class.text-white]="!first">
+              <h5 class="mb-0">{{ team.name }} - Bowling</h5>
+            </div>
+            <div class="table-responsive"><table class="table table-striped mb-0">
+              <thead>
+                <tr>
+                  <th>Bowler</th>
+                  <th>Overs</th>
+                  <th>Runs</th>
+                  <th>Wickets</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (bowler of team.bowling; track bowler.player_id) {
+                  <tr>
+                    <td>{{ bowler.player_name }}</td>
+                    <td>{{ bowler.overs }}</td>
+                    <td>{{ bowler.runs_conceeded }}</td>
+                    <td>{{ bowler.wickets_taken }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table></div>
+          </div>
+        </div>
       }
     </div>
   </div>
-
-  <div class="row">
-    @for (team of teams; track $index; let first = $first) {
-      <div class="col-lg-6 mb-4">
-        <div class="card shadow-sm mb-4">
-          <div class="card-header text-white" [class.bg-primary]="first" [class.bg-success]="!first">
-            <h5 class="mb-0">{{ team.name }} - Batting</h5>
-          </div>
-          <div class="table-responsive"><table class="table table-striped mb-0">
-            <thead>
-              <tr>
-                <th>Batsman</th>
-                <th>Runs</th>
-                <th>Balls</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (batsman of team.batting; track batsman.striker_id) {
-                <tr>
-                  <td>{{ batsman.Batsman }}</td>
-                  <td>{{ batsman.runs }}</td>
-                  <td>{{ batsman.balls }}</td>
-                </tr>
-              }
-            </tbody>
-          </table></div>
-        </div>
-        <div class="card shadow-sm">
-          <div class="card-header" [class.bg-warning]="first" [class.bg-danger]="!first" [class.text-white]="!first">
-            <h5 class="mb-0">{{ team.name }} - Bowling</h5>
-          </div>
-          <div class="table-responsive"><table class="table table-striped mb-0">
-            <thead>
-              <tr>
-                <th>Bowler</th>
-                <th>Overs</th>
-                <th>Runs</th>
-                <th>Wickets</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (bowler of team.bowling; track bowler.player_id) {
-                <tr>
-                  <td>{{ bowler.player_name }}</td>
-                  <td>{{ bowler.overs }}</td>
-                  <td>{{ bowler.runs_conceeded }}</td>
-                  <td>{{ bowler.wickets_taken }}</td>
-                </tr>
-              }
-            </tbody>
-          </table></div>
-        </div>
-      </div>
-    }
-  </div>
-</div>
-@if (showPerballUpdate) {
-  <app-perballupdate></app-perballupdate>
-}
-@if (showGallery) {
-  <app-motm></app-motm>
-} @else {
-  <button type="button" (click)="showGallery = true" class="btn btn-primary mt-4">Gallery</button>
+  @if (showPerballUpdate) {
+    <app-perballupdate></app-perballupdate>
+  }
+  @if (showGallery) {
+    <app-motm></app-motm>
+  } @else {
+    <button type="button" (click)="showGallery = true" class="btn btn-primary mt-4">Gallery</button>
+  }
 }

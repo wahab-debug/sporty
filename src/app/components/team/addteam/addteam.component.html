@@ -60,7 +60,11 @@
             </div>
           </div>
         } @empty {
-          <div class="alert alert-info">{{ loading ? "Loading..." : "You have not enrolled a team yet." }}</div>
+          @if (loading) {
+            <app-skeleton kind="rows" count="2" lines="4" />
+          } @else {
+            <div class="alert alert-info">You have not enrolled a team yet.</div>
+          }
         }
       </div>
     </div>
@@ -83,7 +87,9 @@
         </div>
       </a>
     } @empty {
-      @if (!loading) {
+      @if (loading) {
+        <app-skeleton kind="rows" count="2" lines="3" />
+      } @else {
         <div class="alert alert-info">No matches are scheduled for your teams.</div>
       }
     }

@@ -195,11 +195,13 @@
   </div>
 } @else {
   @if (!errorMessage) {
-    <div class="alert alert-info">Loading session summary...</div>
+    <div class="container mt-4">
+      <h2 class="text-primary mb-3">Session Summary</h2>
+      <app-skeleton kind="match" />
+    </div>
   }
   @if (errorMessage) {
     <div class="alert alert-danger">{{ errorMessage }}</div>
   }
 }
 
-<!-- Loading or Error Message -->

@@ -1,122 +1,126 @@
-<div class="container mt-4">
-  <!-- Team Names Section: One row on top -->
-  <div class="row mb-3">
-    <div class="col-md-12 text-center">
-      <h3>{{ match.Team1Name }} vs {{ match.Team2Name }}</h3>
+@if (loading) {
+  <app-skeleton kind="match" />
+} @else {
+  <div class="container mt-4">
+    <!-- Team Names Section: One row on top -->
+    <div class="row mb-3">
+      <div class="col-md-12 text-center">
+        <h3>{{ match.Team1Name }} vs {{ match.Team2Name }}</h3>
+      </div>
     </div>
-  </div>
 
-  <!-- Match Information Section: Date and Venue with dim shade -->
-  <div class="row mb-3">
-    <div class="col-md-12 text-center text-muted">
-      <p>
-        <strong>Match Date:</strong>
-        {{ match.matchDate | date: "medium" }}
-      </p>
-      <p><strong>Venue:</strong> {{ match.venue }}</p>
+    <!-- Match Information Section: Date and Venue with dim shade -->
+    <div class="row mb-3">
+      <div class="col-md-12 text-center text-muted">
+        <p>
+          <strong>Match Date:</strong>
+          {{ match.matchDate | date: "medium" }}
+        </p>
+        <p><strong>Venue:</strong> {{ match.venue }}</p>
+      </div>
     </div>
-  </div>
 
-  <!-- Scores Section: Side by side with bigger font size for Point Base -->
-  <div class="row mb-3">
-    <div class="col-md-6 text-center">
-      <h4>
-        {{ match.Team1Name }}:
-        <span class="display-4">{{ getSetsWon(match.team1_id) }}</span>
-        (sets won)
-      </h4>
+    <!-- Scores Section: Side by side with bigger font size for Point Base -->
+    <div class="row mb-3">
+      <div class="col-md-6 text-center">
+        <h4>
+          {{ match.Team1Name }}:
+          <span class="display-4">{{ getSetsWon(match.team1_id) }}</span>
+          (sets won)
+        </h4>
+      </div>
+      <div class="col-md-6 text-center">
+        <h4>
+          {{ match.Team2Name }}:
+          <span class="display-4">{{ getSetsWon(match.team2_id) }}</span>
+          (sets won)
+        </h4>
+      </div>
     </div>
-    <div class="col-md-6 text-center">
-      <h4>
-        {{ match.Team2Name }}:
-        <span class="display-4">{{ getSetsWon(match.team2_id) }}</span>
-        (sets won)
-      </h4>
+
+    <!-- Match Event Type Selection -->
+    <div class="col-md-4">
+      <label for="eventTypeSelect">Select Event Type:</label>
+      <select
+        id="eventTypeSelect"
+        class="form-control"
+        [(ngModel)]="selectedEventType"
+      >
+        <option value="">All Events</option>
+        @for (type of eventTypes; track type) {
+          <option [value]="type">{{ type }}</option>
+        }
+      </select>
     </div>
-  </div>
+    <!-- Display Match Events -->
+    <!-- Display Match Events -->
+    <!-- Updated Events Display Section -->
+    <div class="events-container">
+      <h4 class="section-title">Match Timeline</h4>
 
-  <!-- Match Event Type Selection -->
-  <div class="col-md-4">
-    <label for="eventTypeSelect">Select Event Type:</label>
-    <select
-      id="eventTypeSelect"
-      class="form-control"
-      [(ngModel)]="selectedEventType"
-    >
-      <option value="">All Events</option>
-      @for (type of eventTypes; track type) {
-        <option [value]="type">{{ type }}</option>
-      }
-    </select>
-  </div>
-  <!-- Display Match Events -->
-  <!-- Display Match Events -->
-  <!-- Updated Events Display Section -->
-  <div class="events-container">
-    <h4 class="section-title">Match Timeline</h4>
-
-    <div class="timeline">
-      @for (event of filteredEvents; track event) {
-        <div class="timeline-item">
-          <div class="timeline-card">
-            <!-- Event Header -->
-            <div class="event-header">
-              <div
-                class="event-icon"
-                [ngClass]="getEventIconClass(event.event_type)"
-              ></div>
-              <span class="event-type">{{ event.event_type }}</span>
-              <span class="event-time ms-2">{{
-                event.event_time | date: "HH:mm"
-              }}</span>
-            </div>
-            <!-- Event Content -->
-            <div class="event-content">
-              @if (event.event_description) {
-                <p class="event-description">"{{ event.event_description }}"</p>
-              }
-              <!-- Players -->
-              <div class="participants">
-                @if (event.player_name) {
-                  <div class="player">
-                    <i class="bi bi-person-circle"></i>
-                    <span>{{ event.player_name }}</span>
-                  </div>
+      <div class="timeline">
+        @for (event of filteredEvents; track event) {
+          <div class="timeline-item">
+            <div class="timeline-card">
+              <!-- Event Header -->
+              <div class="event-header">
+                <div
+                  class="event-icon"
+                  [ngClass]="getEventIconClass(event.event_type)"
+                ></div>
+                <span class="event-type">{{ event.event_type }}</span>
+                <span class="event-time ms-2">{{
+                  event.event_time | date: "HH:mm"
+                }}</span>
+              </div>
+              <!-- Event Content -->
+              <div class="event-content">
+                @if (event.event_description) {
+                  <p class="event-description">"{{ event.event_description }}"</p>
                 }
-                @if (event.secondary_player_name) {
-                  <div class="player">
-                    <i class="bi bi-person-plus"></i>
-                    <span>{{ event.secondary_player_name }}</span>
+                <!-- Players -->
+                <div class="participants">
+                  @if (event.player_name) {
+                    <div class="player">
+                      <i class="bi bi-person-circle"></i>
+                      <span>{{ event.player_name }}</span>
+                    </div>
+                  }
+                  @if (event.secondary_player_name) {
+                    <div class="player">
+                      <i class="bi bi-person-plus"></i>
+                      <span>{{ event.secondary_player_name }}</span>
+                    </div>
+                  }
+                </div>
+                <!-- Image Preview -->
+                @if (event.image_path) {
+                  <div
+                    class="media-preview"
+                    (click)="selectedImage = event.image_path"
+                  >
+                    <img loading="lazy"
+                      [src]="
+                        eventImage(event.image_path)
+                      "
+                      alt="Event moment"
+                      class="preview-image"
+                    />
+                    <div class="image-hover">
+                      <i class="bi bi-zoom-in"></i>
+                    </div>
                   </div>
                 }
               </div>
-              <!-- Image Preview -->
-              @if (event.image_path) {
-                <div
-                  class="media-preview"
-                  (click)="selectedImage = event.image_path"
-                >
-                  <img loading="lazy"
-                    [src]="
-                      eventImage(event.image_path)
-                    "
-                    alt="Event moment"
-                    class="preview-image"
-                  />
-                  <div class="image-hover">
-                    <i class="bi bi-zoom-in"></i>
-                  </div>
-                </div>
-              }
             </div>
           </div>
-        </div>
-      }
+        }
+      </div>
     </div>
+    @if (selectedImage) {
+      <div class="image-overlay" (click)="selectedImage = ''">
+        <img [src]="eventImage(selectedImage)" class="overlay-image" alt="Full size image" />
+      </div>
+    }
   </div>
-  @if (selectedImage) {
-    <div class="image-overlay" (click)="selectedImage = ''">
-      <img [src]="eventImage(selectedImage)" class="overlay-image" alt="Full size image" />
-    </div>
-  }
-</div>
+}

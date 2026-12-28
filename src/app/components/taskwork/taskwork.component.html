@@ -33,7 +33,9 @@
       </select>
     </div>
   </div>
-  @if (selectedMatch) {
+  @if (loadingPictures) {
+    <div class="mt-4"><app-skeleton lines="8" /></div>
+  } @else if (selectedMatch) {
     <app-delivery-gallery [deliveries]="filteredDeliveries" />
   }
 </div>

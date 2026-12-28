@@ -15,6 +15,7 @@ export class TeamComponent implements OnInit {
   teamList: any[] = [];
   gameName = '';
   error = '';
+  loading = true;
 
   constructor(
     private service: TeamService,
@@ -24,8 +25,14 @@ export class TeamComponent implements OnInit {
 
   ngOnInit(): void {
     this.service.AllTeamsByEM().subscribe({
-      next: (res) => (this.teamList = res as any[]),
-      error: (err) => (this.error = errorText(err, 'The teams could not be loaded.')),
+      next: (res) => {
+        this.loading = false;
+        this.teamList = res as any[];
+      },
+      error: (err) => {
+        this.loading = false;
+        this.error = errorText(err, 'The teams could not be loaded.');
+      },
     });
     this.userService.getEmSport().subscribe({
       next: (sport) => (this.gameName = sport),

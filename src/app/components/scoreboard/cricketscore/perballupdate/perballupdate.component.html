@@ -1,50 +1,54 @@
-<div class="container mt-4">
-  <div class="row">
-    @for (team of innings; track $index; let first = $first) {
-      <div class="col-lg-6 mb-4">
-        <div class="card shadow-sm">
-          <div class="card-header text-white" [class.bg-primary]="first" [class.bg-success]="!first">
-            <h5 class="mb-0">{{ team.name }} Innings</h5>
-          </div>
-          <div class="list-group list-group-flush">
-            @for (ball of team.balls | slice: 0 : team.shown; track $index) {
-              <div class="list-group-item">
-                <div class="text-start">
-                  <strong>{{ ball.Over }}.{{ ball.Ball }}</strong>
-                  <small class="text-muted ms-2">Bowler: {{ ball.Bowler }}</small>
+@if (loading) {
+  <app-skeleton kind="match" />
+} @else {
+  <div class="container mt-4">
+    <div class="row">
+      @for (team of innings; track $index; let first = $first) {
+        <div class="col-lg-6 mb-4">
+          <div class="card shadow-sm">
+            <div class="card-header text-white" [class.bg-primary]="first" [class.bg-success]="!first">
+              <h5 class="mb-0">{{ team.name }} Innings</h5>
+            </div>
+            <div class="list-group list-group-flush">
+              @for (ball of team.balls | slice: 0 : team.shown; track $index) {
+                <div class="list-group-item">
+                  <div class="text-start">
+                    <strong>{{ ball.Over }}.{{ ball.Ball }}</strong>
+                    <small class="text-muted ms-2">Bowler: {{ ball.Bowler }}</small>
+                  </div>
+                  <div class="d-flex justify-content-between mt-2">
+                    <span class="text-success">🟢 {{ ball.Striker }}</span>
+                    <span class="text-secondary">⚪ {{ ball.NonStriker }}</span>
+                  </div>
+                  <div class="mt-2">
+                    <span class="fw-bold">{{ ball.BatsmanRuns + ball.ExtraRuns }} runs</span>
+                    @if (ball.ExtraRuns > 0) {
+                      <span class="badge text-bg-warning ms-2">{{ ball.ExtraType }} +{{ ball.ExtraRuns }}</span>
+                    }
+                    @if (ball.IsWicket) {
+                      <div class="mt-1 text-danger">
+                        <i class="fas fa-flag"></i> {{ ball.WicketType }} - {{ ball.DismissedPlayer }}
+                        @if (ball.Fielder) {
+                          <span class="ms-1">(Fielder: {{ ball.Fielder }})</span>
+                        }
+                      </div>
+                    }
+                  </div>
                 </div>
-                <div class="d-flex justify-content-between mt-2">
-                  <span class="text-success">🟢 {{ ball.Striker }}</span>
-                  <span class="text-secondary">⚪ {{ ball.NonStriker }}</span>
-                </div>
-                <div class="mt-2">
-                  <span class="fw-bold">{{ ball.BatsmanRuns + ball.ExtraRuns }} runs</span>
-                  @if (ball.ExtraRuns > 0) {
-                    <span class="badge text-bg-warning ms-2">{{ ball.ExtraType }} +{{ ball.ExtraRuns }}</span>
-                  }
-                  @if (ball.IsWicket) {
-                    <div class="mt-1 text-danger">
-                      <i class="fas fa-flag"></i> {{ ball.WicketType }} - {{ ball.DismissedPlayer }}
-                      @if (ball.Fielder) {
-                        <span class="ms-1">(Fielder: {{ ball.Fielder }})</span>
-                      }
-                    </div>
-                  }
-                </div>
+              } @empty {
+                <div class="list-group-item text-muted">No balls bowled yet.</div>
+              }
+            </div>
+            @if (team.shown < team.balls.length) {
+              <div class="card-footer text-center">
+                <button type="button" (click)="team.shown = team.shown + 6" class="btn btn-outline-primary btn-sm">
+                  Load more ({{ team.balls.length - team.shown }} left)
+                </button>
               </div>
-            } @empty {
-              <div class="list-group-item text-muted">No balls bowled yet.</div>
             }
           </div>
-          @if (team.shown < team.balls.length) {
-            <div class="card-footer text-center">
-              <button type="button" (click)="team.shown = team.shown + 6" class="btn btn-outline-primary btn-sm">
-                Load more ({{ team.balls.length - team.shown }} left)
-              </button>
-            </div>
-          }
         </div>
-      </div>
-    }
+      }
+    </div>
   </div>
-</div>
+}

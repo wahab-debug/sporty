@@ -11,6 +11,9 @@
 
   <div class="row justify-content-center">
     <div class="col-md-8">
+      @if (loading) {
+        <app-skeleton kind="rows" count="8" />
+      }
       <ul class="list-group shadow-lg">
         @for (t of playerList; track t.playerId; let even = $even) {
           <li

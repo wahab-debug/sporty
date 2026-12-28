@@ -1,105 +1,109 @@
-<div class="container mt-4">
-  <!-- Header Section -->
-  <div class="tb-header">
-    <h2 class="tb-teams">
-      {{ match.Team1Name }} vs {{ match.Team2Name }}
-    </h2>
-    <div class="tb-meta">
-      <span class="tb-date">{{
-        match.matchDate | date: "mediumDate"
-      }}</span>
-      <span class="tb-venue">{{ match.venue }}</span>
+@if (loading) {
+  <app-skeleton kind="match" />
+} @else {
+  <div class="container mt-4">
+    <!-- Header Section -->
+    <div class="tb-header">
+      <h2 class="tb-teams">
+        {{ match.Team1Name }} vs {{ match.Team2Name }}
+      </h2>
+      <div class="tb-meta">
+        <span class="tb-date">{{
+          match.matchDate | date: "mediumDate"
+        }}</span>
+        <span class="tb-venue">{{ match.venue }}</span>
+      </div>
     </div>
-  </div>
 
 
-  <!-- Winner Display -->
-  @if (winnerName) {
-    <div class="tb-winner">
-      <i class="bi bi-trophy-fill"></i>
-      <h3>{{ winnerName }} Wins!</h3>
+    <!-- Winner Display -->
+    @if (winnerName) {
+      <div class="tb-winner">
+        <i class="bi bi-trophy-fill"></i>
+        <h3>{{ winnerName }} Wins!</h3>
+      </div>
+    }
+
+    <!-- Event Filter -->
+    <div class="tb-filter">
+      <select
+        class="form-control"
+        [(ngModel)]="selectedEventType"
+      >
+        <option value="">All Moves</option>
+        @for (type of eventTypes; track type) {
+          <option [value]="type">{{ type }}</option>
+        }
+      </select>
     </div>
-  }
 
-  <!-- Event Filter -->
-  <div class="tb-filter">
-    <select
-      class="form-control"
-      [(ngModel)]="selectedEventType"
-    >
-      <option value="">All Moves</option>
-      @for (type of eventTypes; track type) {
-        <option [value]="type">{{ type }}</option>
-      }
-    </select>
-  </div>
-
-  <!-- Timeline -->
-  <div class="tb-timeline">
-    <h4>Gallery</h4>
-    <div class="row">
-      @for (event of filteredEvents; track event) {
-        <div class="col-md-6 mb-3">
-          <div class="card tb-event">
-            <div class="card-header tb-event-header d-flex align-items-center">
-              <div
-                class="tb-event-icon me-2"
-                [ngClass]="getEventIcon(event.event_type)"
-              ></div>
-              <div class="tb-event-meta">
-                <span class="tb-event-type">{{ event.event_type }}</span>
-              </div>
-            </div>
-            <div class="card-body tb-event-body">
-              <p class="tb-event-desc">
-                {{ event.event_description || "No description available" }}
-              </p>
-              <div class="tb-players d-flex">
-                @if (event.player_name) {
-                  <div class="tb-player me-3">
-                    <i class="bi bi-person"></i> {{ event.player_name }}
-                  </div>
-                }
-                @if (event.secondary_player_name) {
-                  <div class="tb-player">
-                    <i class="bi bi-person-x"></i> {{ event.secondary_player_name }}
-                  </div>
-                }
-              </div>
-              @if (event.image_path) {
+    <!-- Timeline -->
+    <div class="tb-timeline">
+      <h4>Gallery</h4>
+      <div class="row">
+        @for (event of filteredEvents; track event) {
+          <div class="col-md-6 mb-3">
+            <div class="card tb-event">
+              <div class="card-header tb-event-header d-flex align-items-center">
                 <div
-                  class="tb-media mt-2 position-relative"
-                  (click)="selectedImage = event.image_path"
-                >
-                  <img loading="lazy"
-                    [src]="
-                      eventImage(event.image_path)
-                    "
-                    alt="Move visualization"
-                    class="img-fluid rounded"
-                  />
-                  <div
-                    class="tb-media-hover position-absolute top-50 start-50 translate-middle"
-                  >
-                    <i class="bi bi-zoom-in"></i>
-                  </div>
+                  class="tb-event-icon me-2"
+                  [ngClass]="getEventIcon(event.event_type)"
+                ></div>
+                <div class="tb-event-meta">
+                  <span class="tb-event-type">{{ event.event_type }}</span>
                 </div>
-              }
+              </div>
+              <div class="card-body tb-event-body">
+                <p class="tb-event-desc">
+                  {{ event.event_description || "No description available" }}
+                </p>
+                <div class="tb-players d-flex">
+                  @if (event.player_name) {
+                    <div class="tb-player me-3">
+                      <i class="bi bi-person"></i> {{ event.player_name }}
+                    </div>
+                  }
+                  @if (event.secondary_player_name) {
+                    <div class="tb-player">
+                      <i class="bi bi-person-x"></i> {{ event.secondary_player_name }}
+                    </div>
+                  }
+                </div>
+                @if (event.image_path) {
+                  <div
+                    class="tb-media mt-2 position-relative"
+                    (click)="selectedImage = event.image_path"
+                  >
+                    <img loading="lazy"
+                      [src]="
+                        eventImage(event.image_path)
+                      "
+                      alt="Move visualization"
+                      class="img-fluid rounded"
+                    />
+                    <div
+                      class="tb-media-hover position-absolute top-50 start-50 translate-middle"
+                    >
+                      <i class="bi bi-zoom-in"></i>
+                    </div>
+                  </div>
+                }
+              </div>
             </div>
           </div>
-        </div>
-      }
+        }
+      </div>
     </div>
-  </div>
 
-  <!-- Image Overlay -->
-  @if (selectedImage) {
-    <div class="tb-overlay" (click)="selectedImage = ''">
-      <img
-        [src]="eventImage(selectedImage)"
-        class="tb-overlay-img"
-        alt="Full size image"
-      />
-    </div>
-  }
-</div>
+    <!-- Image Overlay -->
+    @if (selectedImage) {
+      <div class="tb-overlay" (click)="selectedImage = ''">
+        <img
+          [src]="eventImage(selectedImage)"
+          class="tb-overlay-img"
+          alt="Full size image"
+        />
+      </div>
+    }
+  </div>
+}

@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 import { ToastrService } from 'ngx-toastr';
+import { Subscription } from 'rxjs';
 import { EventService } from '../../../service/event.service';
 import { errorText } from '../../../shared/helpers';
 
@@ -15,6 +16,7 @@ export class SportsComponent implements OnInit {
   sessionList: any[] = [];
   selectedSession: number | null = null;
   loading = true;
+  private request?: Subscription;
 
   constructor(
     private service: EventService,
@@ -38,7 +40,10 @@ export class SportsComponent implements OnInit {
       this.loading = false;
       return;
     }
-    this.service.gamesBySessionID(this.selectedSession).subscribe({
+    this.loading = true;
+    this.eventlist = [];
+    this.request?.unsubscribe(); // an older answer must not replace a newer one
+    this.request = this.service.gamesBySessionID(this.selectedSession).subscribe({
       next: (res) => {
         this.loading = false;
         this.eventlist = res as any[];

@@ -201,7 +201,7 @@
           <app-end-match [teams]="teams" [end]="end" (ended)="chooseManOfTheMatch()" />
         </div>
       } @else {
-        <p>Loading the score...</p>
+        <app-skeleton kind="match" />
       }
     </div>
   </div>

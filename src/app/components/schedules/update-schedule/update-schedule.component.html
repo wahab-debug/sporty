@@ -3,7 +3,7 @@
   @if (error) {
     <div class="alert alert-warning">{{ error }}</div>
   } @else if (loading) {
-    <p>Loading...</p>
+    <app-skeleton count="3" lines="6" />
   } @else if (matches.length === 0) {
     <div class="alert alert-info">Every scheduled match has both teams.</div>
   } @else {

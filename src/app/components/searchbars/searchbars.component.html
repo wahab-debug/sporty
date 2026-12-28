@@ -59,12 +59,7 @@
 
   <!-- Loading Indicator -->
   @if (loading) {
-    <div class="text-center my-5">
-      <div class="spinner-border text-primary" role="status">
-        <span class="visually-hidden">Loading...</span>
-      </div>
-      <p class="mt-2 text-muted">Fetching data...</p>
-    </div>
+    <app-skeleton kind="match" />
   }
 
   <!-- First Search Results -->

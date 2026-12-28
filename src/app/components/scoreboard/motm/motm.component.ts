@@ -15,6 +15,7 @@ export class MotmComponent implements OnInit {
   image = '';
   player: any = null;
   deliveries: any[] = [];
+  loading = true;
 
   constructor(
     private cricketService: CricketspecialService,
@@ -26,11 +27,15 @@ export class MotmComponent implements OnInit {
     const fixtureId = Number(this.activatedRoute.snapshot.paramMap.get('id'));
     this.cricketService.GetImagePath(fixtureId).subscribe({
       next: (data: any) => {
+        this.loading = false;
         this.image = serverImage(data.MOMimagepath);
         this.player = Array.isArray(data.playerDetails) ? data.playerDetails[0] : data.playerDetails;
         this.deliveries = data.Deliveryimages;
       },
-      error: (err) => this.toastr.error(errorText(err, 'The pictures could not be loaded.')),
+      error: (err) => {
+        this.loading = false;
+        this.toastr.error(errorText(err, 'The pictures could not be loaded.'));
+      },
     });
   }
 }

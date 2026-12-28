@@ -1,6 +1,8 @@
 <div class="container mt-5">
   <h2 class="text-center mb-4">Man of the Match</h2>
-  @if (image) {
+  @if (loading) {
+    <app-skeleton kind="match" />
+  } @else if (image) {
     <div class="position-relative d-inline-block">
       <img [src]="image" alt="Man of the match" class="shadow-lg img-fluid" style="height: 260px" />
       @if (player) {
@@ -15,5 +17,7 @@
   } @else {
     <p class="text-muted">Not chosen yet.</p>
   }
-  <app-delivery-gallery [deliveries]="deliveries" />
+  @if (!loading) {
+    <app-delivery-gallery [deliveries]="deliveries" />
+  }
 </div>
