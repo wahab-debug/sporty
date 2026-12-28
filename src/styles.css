@@ -10,6 +10,15 @@ body{
 	background-color: rgba(242, 242, 242, 1);
 	overflow-x: hidden;
 }
+/* Tables with many columns are smaller on a phone. */
+@media (max-width: 575.98px) {
+	.table-responsive .table {
+		font-size: 0.85rem;
+	}
+	.table-responsive .table > :not(caption) > * > * {
+		padding: 0.4rem;
+	}
+}
 .content{
 	width: 100%;
 	display: block;

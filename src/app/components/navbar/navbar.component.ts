@@ -1,5 +1,7 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { Router } from '@angular/router';
+import { ChangeDetectionStrategy, Component, ElementRef, ViewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router } from '@angular/router';
+import { filter } from 'rxjs';
 import { AuthService } from '../../service/auth.service';
 
 @Component({
@@ -10,10 +12,23 @@ import { AuthService } from '../../service/auth.service';
   standalone: false,
 })
 export class NavbarComponent {
+  @ViewChild('menu') private menu?: ElementRef<HTMLElement>;
+  @ViewChild('menuButton') private menuButton?: ElementRef<HTMLButtonElement>;
+
   constructor(
     private service: AuthService,
     private router: Router,
-  ) {}
+  ) {
+    // On a phone the open menu would cover the page that was just selected.
+    this.router.events
+      .pipe(
+        filter((event) => event instanceof NavigationEnd),
+        takeUntilDestroyed(),
+      )
+      .subscribe(() => {
+        if (this.menu?.nativeElement.classList.contains('show')) this.menuButton?.nativeElement.click();
+      });
+  }
 
   get isLoggedIn(): boolean {
     return this.service.isLoggedIn();

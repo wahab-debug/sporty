@@ -5,6 +5,7 @@
   <div class="container-fluid">
     <a routerLink="/" class="navbar-brand fw-bold text-white">🏆 Sporty</a>
     <button
+      #menuButton
       class="navbar-toggler"
       type="button"
       data-bs-toggle="collapse"
@@ -16,7 +17,7 @@
       <span class="navbar-toggler-icon"></span>
     </button>
 
-    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+    <div #menu class="collapse navbar-collapse" id="navbarSupportedContent">
       <ul class="navbar-nav me-auto mb-2 mb-lg-0">
         <!-- Admin Links -->
         @if (role === 'Admin') {

@@ -9,7 +9,7 @@
 
 .tb-teams {
     color: #2c3e50;
-    font-size: 2rem;
+    font-size: clamp(1.4rem, 6vw, 2rem);
     margin-bottom: 0.5rem;
 }
 
@@ -87,7 +87,7 @@
 .tb-timeline {
     background: #f8f9fa;
     border-radius: 10px;
-    padding: 2rem;
+    padding: clamp(0.75rem, 4vw, 2rem);
     margin-top: 2rem;
 }
 
@@ -154,6 +154,7 @@
 
 .tb-players {
     display: flex;
+    flex-wrap: wrap;
     gap: 1rem;
     margin-bottom: 1rem;
 }

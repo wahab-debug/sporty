@@ -50,7 +50,7 @@
           }
 
           <!-- Batsmen -->
-          <div class="row mb-3">
+          <div class="row g-3 mb-3">
             <div class="col-md-6">
               <label for="striker" class="form-label">Striker</label>
               <select
@@ -101,7 +101,7 @@
             <p class="form-label">
               {{ extra === "Wide" ? "Runs taken besides the wide" : "Runs" }}
             </p>
-            <div class="d-flex justify-content-between">
+            <div class="d-flex flex-wrap justify-content-between gap-3">
               @for (option of runOptions; track option) {
                 <div class="form-check">
                   <input

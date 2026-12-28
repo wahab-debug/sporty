@@ -18,7 +18,7 @@
   .notification-card {
     background: #ffffff;
     border-radius: 8px;
-    padding: 1.5rem;
+    padding: 3rem 1.5rem 1.5rem;
     box-shadow: 0 2px 4px rgba(0,0,0,0.1);
     cursor: pointer;
     transition: transform 0.2s;
@@ -93,7 +93,7 @@
   
   .status-indicator {
     position: absolute;
-    top: 1rem;
+    top: 0.75rem;
     right: 1rem;
   }
   

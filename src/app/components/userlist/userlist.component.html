@@ -6,43 +6,47 @@
     <div class="card-body p-0">
       <input
         type="search"
-        class="form-control m-3 w-auto"
+        class="form-control m-3 mw-100"
+        style="width: min(20rem, calc(100% - 2rem))"
         placeholder="Search name or registration#"
         aria-label="Search users"
         [(ngModel)]="searchText"
         (ngModelChange)="search.next($event)"
       />
-      <!-- Header Row -->
-      <ul class="list-group list-group-flush">
-        <li
-          class="list-group-item d-flex justify-content-between align-items-center bg-light"
-        >
-          <span class="fw-bold">Name</span>
-          <span class="fw-bold">Registration#</span>
-          <span class="fw-bold">Role</span>
-          <span class="fw-bold">Actions</span>
-        </li>
-        <!-- Data Rows -->
-        @for (u of userList; track u.id) {
-          <li
-            class="list-group-item d-flex justify-content-between align-items-center"
-          >
-            <span>{{ u.name }}</span>
-            <span>{{ u.registration_no }}</span>
-            <span>{{ u.role }}</span>
-            <span>
-              <a
-                [routerLink]="['edit', u.registration_no]"
-                class="text-decoration-none me-2"
-              >
-                <i class="fas fa-edit"></i> Edit
-              </a>
-            </span>
-          </li>
-        } @empty {
-          <li class="list-group-item text-muted">{{ loading ? "Loading..." : "No user found." }}</li>
-        }
-      </ul>
+      <div class="table-responsive">
+        <table class="table align-middle text-start mb-0">
+          <thead class="table-light">
+            <tr>
+              <th class="ps-3">Name</th>
+              <th class="d-none d-md-table-cell">Registration#</th>
+              <th>Role</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (u of userList; track u.id) {
+              <tr>
+                <td class="ps-3">
+                  {{ u.name }}
+                  <!-- On a phone the number is below the name, so all columns fit. -->
+                  <div class="d-md-none small text-muted">{{ u.registration_no }}</div>
+                </td>
+                <td class="d-none d-md-table-cell">{{ u.registration_no }}</td>
+                <td>{{ u.role }}</td>
+                <td class="text-nowrap">
+                  <a [routerLink]="['edit', u.registration_no]" class="text-decoration-none">
+                    <i class="fas fa-edit"></i> Edit
+                  </a>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="4" class="text-center text-muted py-3">{{ loading ? "Loading..." : "No user found." }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
       <app-pager [page]="page" [pageSize]="pageSize" [total]="total" (pageChange)="goTo.next($event)" />
     </div>
   </div>

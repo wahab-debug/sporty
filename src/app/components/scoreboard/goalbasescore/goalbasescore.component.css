@@ -5,7 +5,7 @@
 }
 
 .teams-title {
-  font-size: 2.5rem;
+  font-size: clamp(1.5rem, 6vw, 2.5rem);
   color: #2c3e50;
   margin-bottom: 0.5rem;
 }
@@ -54,7 +54,7 @@
 .timeline-container {
   background: #f8f9fa;
   border-radius: 12px;
-  padding: 2rem;
+  padding: clamp(0.75rem, 4vw, 2rem);
   margin-top: 2rem;
 }
 
@@ -67,7 +67,7 @@
 .timeline {
   display: grid;
   gap: 1.5rem;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
 }
 
 /* Reuse timeline-card and other styles from pointbase component */
