@@ -28,6 +28,7 @@ export class SchedulesComponent implements OnInit, OnDestroy {
   filteredSchedules: any[] = [];
   private schedules: any[] = [];
   private followed = new Set<number>();
+  private saving = new Set<number>();
 
   constructor(
     private route: ActivatedRoute,
@@ -95,18 +96,30 @@ export class SchedulesComponent implements OnInit, OnDestroy {
     return this.followed.has(fixtureId);
   }
 
+  /** The heart changes at once and goes back if the server refuses. */
   toggleFollow(fixtureId: number): void {
+    if (this.saving.has(fixtureId)) return;
     const wasFollowed = this.isFollowed(fixtureId);
+    this.saving.add(fixtureId);
+    this.setFollowed(fixtureId, !wasFollowed);
     const request = wasFollowed
       ? this.notificationService.removeNotification(fixtureId)
       : this.notificationService.addNotification(fixtureId);
     request.subscribe({
       next: (message) => {
-        if (wasFollowed) this.followed.delete(fixtureId);
-        else this.followed.add(fixtureId);
+        this.saving.delete(fixtureId);
         this.toastr.success(message);
       },
-      error: (err) => this.toastr.error(errorText(err)),
+      error: (err) => {
+        this.saving.delete(fixtureId);
+        this.setFollowed(fixtureId, wasFollowed);
+        this.toastr.error(errorText(err));
+      },
     });
+  }
+
+  private setFollowed(fixtureId: number, followed: boolean) {
+    if (followed) this.followed.add(fixtureId);
+    else this.followed.delete(fixtureId);
   }
 }

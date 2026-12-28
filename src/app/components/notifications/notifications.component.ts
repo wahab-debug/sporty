@@ -56,20 +56,29 @@ export class NotificationsComponent implements OnInit {
 
   markAsRead(notification: MatchNotification) {
     if (notification.IsRead) return;
+    notification.IsRead = 1;
     this.notificationService.markAsRead(notification.FixtureId).subscribe({
-      next: () => (notification.IsRead = 1),
-      error: (err) => this.toastr.warning(errorText(err)),
+      error: (err) => {
+        notification.IsRead = 0;
+        this.toastr.warning(errorText(err));
+      },
     });
   }
 
+  /** The match disappears at once and comes back if the server refuses. */
   unfollow(notification: MatchNotification) {
+    this.notifications = this.notifications.filter((n) => n !== notification);
+    this.loading = this.notifications.length === 0; // no "empty" message before the page is loaded again
     this.notificationService.removeNotification(notification.FixtureId).subscribe({
       next: (message) => {
         this.toastr.success(message);
         // The last match of a page: show the page before it.
-        this.loadPage(this.notifications.length === 1 ? Math.max(1, this.page - 1) : this.page);
+        this.loadPage(this.notifications.length === 0 ? Math.max(1, this.page - 1) : this.page);
       },
-      error: (err) => this.toastr.warning(errorText(err)),
+      error: (err) => {
+        this.loadPage(this.page);
+        this.toastr.warning(errorText(err));
+      },
     });
   }
 }

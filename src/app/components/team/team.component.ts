@@ -40,13 +40,16 @@ export class TeamComponent implements OnInit {
     });
   }
 
+  /** The team counts as approved at once and goes back if the server refuses. */
   approve(team: any) {
+    const before = team.status;
+    team.status = 1;
     this.service.ApproveTeamById(team.teamid).subscribe({
-      next: () => {
-        team.status = 1;
-        this.toastr.success(`${team.Tname} approved`);
+      next: () => this.toastr.success(`${team.Tname} approved`),
+      error: (err) => {
+        team.status = before;
+        this.toastr.error(errorText(err, 'The team could not be approved.'));
       },
-      error: (err) => this.toastr.error(errorText(err, 'The team could not be approved.')),
     });
   }
 }
