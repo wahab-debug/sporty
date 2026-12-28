@@ -6,6 +6,7 @@ import { ToastrService } from 'ngx-toastr';
 import { environment } from '../../environments/environment';
 import { requireLogin } from '../guard/auth.guard';
 import { authInterceptor } from '../shared/auth.interceptor';
+import { errorText } from '../shared/helpers';
 import { AuthService } from './auth.service';
 
 describe('login', () => {
@@ -66,6 +67,33 @@ describe('login', () => {
     TestBed.inject(HttpClient).get(environment.apiBaseUrl + 'x').subscribe({ error: () => {} });
     http.expectOne(environment.apiBaseUrl + 'x').flush(null, { status: 401, statusText: 'Unauthorized' });
     expect(auth.isLoggedIn()).toBeFalse();
+  });
+
+  it('stops waiting for an answer, later for changes than for reads', () => {
+    jasmine.clock().install();
+    try {
+      const client = TestBed.inject(HttpClient);
+      const messages: string[] = [];
+      const error = (err: unknown) => messages.push(errorText(err));
+      client.get(environment.apiBaseUrl + 'slow').subscribe({ error });
+      client.post(environment.apiBaseUrl + 'change', {}).subscribe({ error });
+      const read = http.expectOne(environment.apiBaseUrl + 'slow');
+      const change = http.expectOne(environment.apiBaseUrl + 'change');
+
+      jasmine.clock().tick(44_000);
+      expect(messages).toEqual([]);
+      jasmine.clock().tick(2_000);
+      expect(read.cancelled).toBeTrue();
+      expect(change.cancelled).toBeFalse();
+      expect(messages[0]).toContain('too long');
+      expect(messages[0]).not.toContain('saved');
+
+      jasmine.clock().tick(75_000);
+      expect(change.cancelled).toBeTrue();
+      expect(messages[1]).toContain('whether your change was saved');
+    } finally {
+      jasmine.clock().uninstall();
+    }
   });
 
   it('guards pages by role', () => {
